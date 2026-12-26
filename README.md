@@ -2,11 +2,15 @@
 
 **Greek electricity market analytics | Python · SQLite · Machine Learning · Backtesting · Battery Optimization**
 
+### [▶ Launch HELIOS Dashboard — Live Demo](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/)
+
+Open the interactive synthetic-market dashboard directly in your browser. No installation required.
+
 > **SYNTHETIC DATA ONLY.** The public demonstration uses original, algorithmically generated observations—not HEnEx publications, observed electricity prices, real cleared auctions, or trading records. This is a research prototype, not an exchange-integrated platform.
 
 **Research question:** How can an electricity-market analysis pipeline validate quarter-hourly observations, compare forecasts, simulate two-auction spreads after costs, quantify risk, and schedule storage?
 
-**[Launch the offline demo](demo/index.html)** (download/open locally) · **[Portfolio summary](docs/PORTFOLIO.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Οδηγός στα ελληνικά](START-GR.md)**
+**[Live HELIOS Dashboard](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/)** · **[Downloadable offline demo](demo/index.html)** · **[Portfolio summary](docs/PORTFOLIO.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Οδηγός στα ελληνικά](START-GR.md)**
 
 ## What the public edition demonstrates
 
