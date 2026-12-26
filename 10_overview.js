@@ -15,7 +15,7 @@ pages.Overview=()=>{
  <polygon points="0,155 ${path} 900,155" fill="url(#tint)"/><polyline points="${path}" fill="none" stroke="#65e4c6" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
  <div class="flex"><span>Low ${fmt(lo)}</span><span>High ${fmt(hi)}</span></div></section>`+
  cards([['DAM days',data.length,'delivery dates'],['Intervals',sum(data.map(d=>d.rows.length)),'quarter hours'],['IDA1 days',paired.length,'matched auctions'],['Forecast MAE',testDays.length?fmt(errors('pred')[0]):'—','Ridge · €/MWh']])+
- '<div class="launch">'+links.map(([k,a,b])=>'<button data-go="'+k+'"><small>'+k.toUpperCase()+' ↗</small><h2>'+a+'</h2>'+b+'</button>').join('')+'</div>'+
+ '<div class="launch">'+links.map(([k,a,b])=>'<button data-go="'+k+'"><small>'+pageLabel(k).toUpperCase()+' ↗</small><h2>'+a+'</h2>'+b+'</button>').join('')+'</div>'+
  '<footer>Independent synthetic simulation · Public Edition v1.0 · Every value is generated, not HEnEx data. No live trading, quotes or executions.</footer>';
  for(const b of panel.querySelectorAll('[data-go]'))b.onclick=()=>navigate(b.dataset.go);
 };

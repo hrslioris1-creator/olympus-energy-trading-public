@@ -36,6 +36,6 @@ pages.Daily=()=>{el('daily').hidden=false;choose(pick.selectedIndex)};
 function openDay(i){navigate('Daily');choose(i)}
 function navigate(name){
  el('daily').hidden=true;panel.innerHTML='';
- for(const b of el('nav').children)b.classList.toggle('active',b.textContent===name);
+ for(const b of el('nav').children)b.classList.toggle('active',b.dataset.page===name);
  pages[name]();
 }
