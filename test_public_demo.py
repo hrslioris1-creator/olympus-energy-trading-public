@@ -21,7 +21,7 @@ class PublicEdition(unittest.TestCase):
         path = Path('demo/index.html')
         self.assertTrue(path.exists())
         html = path.read_text(encoding='utf8')
-        self.assertIn('Synthetic Market Data · Research &amp; Simulation', html)
+        self.assertIn('Synthetic Market Data · Research & Simulation', html)
         self.assertIn('PUBLIC SYNTHETIC DEMO', html)
         self.assertNotIn('Source · <a href="https://www.enexgroup.gr', html)
 
