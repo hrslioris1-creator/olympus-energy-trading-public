@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLYMPUS • Greek Power Markets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#112d3b;font:15px Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e3e;color:white}main,header div{max-width:1080px;margin:auto;padding:22px 4%}
+header div,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+b{letter-spacing:2px}header b:before{content:'◭';color:#ffbf48;font-size:23px;margin-right:10px}
+small,footer{color:#536b78;line-height:1.55}header span{color:#b8d2da;font-size:13px}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:6px 0}
+h2{font-size:18px;margin:0}select,button{background:white;border:1px solid #cbd9df;border-radius:7px;padding:10px;color:inherit;font:inherit;cursor:pointer}
+section,article{background:white;border:1px solid #dfe7ea;border-radius:12px;padding:18px;min-width:0}
+section{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+strong{font-size:clamp(22px,3vw,30px);display:block;margin:7px 0}article:first-child{background:#00695e;color:white}article:first-child small{color:#dbfff5}
+svg{width:100%;display:block;touch-action:pan-y}#readout{background:#edf6f5;padding:10px;border-radius:6px;text-align:center;color:#005c55;font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}td,th{padding:10px 6px;border-bottom:1px solid #edf1f3}th{font-size:12px;color:#536b78}td:first-child,th:first-child{text-align:left}
+tr.active{background:#e5f5f0}td button{border:0;background:none;color:#00695e;text-decoration:underline;padding:2px}a{color:#00695e}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}section,article{padding:12px}header div{padding:13px 4%}header span{font-size:11px}td,th{font-size:12px;padding:9px 3px}}
+#bands{margin:18px 0}.stack{display:flex;height:23px;border-radius:5px;overflow:hidden;margin:4px 0 10px}
+i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+#summary{font-size:14px;line-height:1.45;margin-top:12px}
+#mix td:first-child{text-transform:capitalize}#mix td{font-size:clamp(11px,2.9vw,14px)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+nav button.active{background:#102e3e;color:white;border-color:#102e3e}
+nav button{font-size:14px}p{line-height:1.55}.scroll{overflow:auto;max-height:430px}
+th{position:sticky;top:0;background:white;z-index:1}
+.heat{display:grid;grid-template-columns:85px repeat(24,minmax(23px,1fr));gap:2px;min-width:685px}
+.heat button{padding:3px 0;border-radius:3px;border:0;font-size:12px}
+.heat small{text-align:center}.hint{padding:10px;background:#edf6f5;margin:12px 0;color:#00695e}
+@media(max-width:600px){nav button{padding:8px;font-size:13px}select{max-width:100%}}
+article strong{overflow-wrap:anywhere} #panel article strong{font-size:clamp(17px,2vw,22px)}.hero{background:#102e3e;color:white;padding:24px}.hero h1{margin-top:20px}.hero span{color:#b4d7de;font-size:13px}.hero p{color:#b4d7de}.launch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:18px 0}.launch button{text-align:left;padding:19px;border-radius:12px;line-height:1.55}.launch small{color:#007667;font-weight:bold;letter-spacing:1px}.launch h2{margin:6px 0}.launch button:hover{border-color:teal}nav button{padding:9px}footer{margin-bottom:20px}</style>
+<header><div><b>OLYMPUS</b><span>HELIOS &nbsp; / &nbsp; PUBLIC SYNTHETIC DEMO &nbsp; __VERSION__</span></div></header>
+<div style="background:#fff0c2;color:#5a3d00;text-align:center;padding:11px 20px;font:bold 14px Arial,sans-serif">SYNTHETIC DATA ONLY — GENERATED FOR DEMONSTRATION. NOT HEnEx PRICES OR REAL TRADES.</div>
+<main><nav id="nav"></nav><div id="panel"></div><div id="daily"><div class="flex"><div><small>GREECE &nbsp; / &nbsp; DAY-AHEAD MARKET</small><h1>Price &amp; supply</h1></div>
+<select id="pick" aria-label="Delivery date"></select></div>
+<div class="grid" id="cards"></div>
+<section><div class="flex"><h2>Cleared supply mix</h2><label>Compare with &nbsp;<select id="ref" aria-label="Reference date"></select></label></div>
+<div id="summary"></div><div id="bands"></div>
+<table><thead><tr><th>Sell category</th><th>GWh</th><th>Share</th><th>Δ GWh</th></tr></thead><tbody id="mix"></tbody></table>
+<p><small>RES combines RES and Crete Renewables. Large hydro is separate. Shares use all cleared sales including imports. Changes are selected day minus reference day.</small></p>
+</section>
+<section><div class="flex"><h2>Clearing price</h2><small>EUR/MWh &nbsp; · &nbsp; 15 min</small></div>
+<svg id="plot" role="img" aria-label="Quarter-hourly clearing price curve"></svg>
+<div id="readout"></div><input id="slide" aria-label="Delivery interval" style="width:100%;accent-color:#00796b" type="range" min="0" value="0">
+</section>
+<section><div class="flex"><h2>Delivery days</h2><small>Prices in EUR/MWh</small></div>
+<div style="overflow:auto"><table><thead><tr><th>Date</th><th>Mean</th><th>Low</th><th>High</th><th>Range</th><th>RES %</th><th>GWh</th></tr></thead><tbody id="days"></tbody></table></div></section>
+<footer id="note"></footer></div></main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id),pick=el('pick'),plot=el('plot'),slide=el('slide');
+const fmt=x=>x.toFixed(2), sum=a=>a.reduce((x,y)=>x+y,0);
+data.forEach((d,i)=>{
+ const p=d.rows.map(r=>r[1]);
+ d.mean=sum(p)/p.length;d.low=Math.min(...p);d.high=Math.max(...p);d.energy=sum(d.rows.map(r=>r[2]))/1000;
+ pick.add(new Option(d.day,i));
+ el('days').insertAdjacentHTML('beforeend','<tr><td><button onclick="choose('+i+')">'+d.day+'</button></td>'+[d.mean,d.low,d.high,d.high-d.low,100*sum(d.mix.map(m=>m[0]+m[1]))/(1000*d.energy),d.energy].map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>');
+});
+const names=__CATEGORIES__, colors=['#008576','#78d8b3','#e79735','#466bb2','#4ab2d1','#634d45','#995bb4','#889497','#bb4770'],ref=el('ref');
+function share(a){return 100*(a[0]+a[1])/sum(a)}
+function signed(a){return (a>0?'+':'')+fmt(a)}
+data.forEach((d,i)=>{
+ d.totals=names.map((_,k)=>sum(d.mix.map(a=>a[k]))/1000);
+ ref.add(new Option(d.day,i));
+});
+function compare(){
+ const a=data[pick.selectedIndex],b=data[ref.selectedIndex],same=a===b;
+ el('summary').innerHTML='<strong style="color:#007667">'+fmt(share(a.totals))+'% RES</strong>'+
+ (same?'Select another date to compare.':signed(share(a.totals)-share(b.totals))+' pp in RES share · '+signed(a.mean-b.mean)+' €/MWh in mean price');
+ el('bands').innerHTML=(same?[a]:[a,b]).map(d=>'<div class="flex"><small>'+d.day+'</small><small>'+fmt(d.energy)+' GWh</small></div><div class="stack">'+d.totals.map((v,k)=>'<span title="'+names[k]+' '+fmt(v)+' GWh" style="background:'+colors[k]+';width:'+100*v/d.energy+'%"></span>').join('')+'</div>').join('');
+ el('mix').innerHTML=names.map((name,k)=>{
+ const v=a.totals[k];
+ return '<tr><td><i style="background:'+colors[k]+'"></i>'+name+'</td><td>'+fmt(v)+'</td><td>'+fmt(100*v/a.energy)+'%</td><td>'+(same?'—':signed(v-b.totals[k]))+'</td></tr>';
+ }).join('');
+}
+ref.onchange=compare;
+function choose(i,reset=true){
+ pick.selectedIndex=i;
+ if(reset)ref.selectedIndex=i>0?i-1:Math.min(1,data.length-1);
+ compare();
+ const d=data[i],r=d.rows,n=r.length,at=v=>r.find(a=>a[1]===v)[0],prev=data[i-1];
+ const change=prev && Date.parse(d.day)-Date.parse(prev.day)===86400000 ? ((d.mean>=prev.mean?'+':'')+fmt(d.mean-prev.mean)+' vs prior day'):'EUR/MWh';
+ el('cards').innerHTML=[['Mean price',d.mean,change],['Lowest',d.low,at(d.low)],['Highest',d.high,at(d.high)],['Traded energy',d.energy,'GWh · sell side']].map(([k,v,t])=>'<article><small>'+k+'</small><strong>'+fmt(v)+'</strong><small>'+t+'</small></article>').join('');
+ [...el('days').rows].forEach((row,j)=>row.classList.toggle('active',i===j));
+ const w=Math.max(300,plot.clientWidth),h=245,x=j=>47+(w-68)*j/(n-1),lo=Math.floor(d.low/10)*10,hi=Math.max(lo+10,Math.ceil(d.high/10)*10),y=v=>205-178*(v-lo)/(hi-lo);
+ plot.setAttribute('viewBox','0 0 '+w+' '+h);
+ let svg='';
+ for(let j=0;j<=4;j++){
+ const v=lo+j*(hi-lo)/4;
+ svg+='<path stroke="#e0e9ed" d="M47 '+y(v)+' H'+(w-20)+'"/><text x="40" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ }
+ for(let j=0;j<n;j+=w<490?24:12)svg+='<text x="'+x(j)+'" y="229" text-anchor="middle">'+r[j][0]+'</text>';
+ const points=r.map((a,j)=>x(j)+','+y(a[1])).join(' ');
+ plot.innerHTML='<g font-size="11" fill="#506776">'+svg+'</g><polygon fill="#009d8714" points="47,205 '+points+' '+x(n-1)+',205"/><polyline fill="none" stroke="#007b70" stroke-width="2.5" points="'+points+'"/><path id="bar" stroke="#bd6a06" stroke-dasharray="4 3"/><circle id="dot" r="5" fill="#ed9626" stroke="white"/>';
+ function inspect(j){
+ slide.value=j;el('bar').setAttribute('d','M'+x(j)+' 20 V205');
+ el('dot').setAttribute('cx',x(j));el('dot').setAttribute('cy',y(r[j][1]));
+ el('readout').textContent=r[j][0]+' · '+fmt(r[j][1])+' €/MWh · '+fmt(r[j][2])+' MWh · RES '+fmt(share(d.mix[j]))+'%';
+ }
+ slide.max=n-1;slide.oninput=()=>inspect(+slide.value);
+ plot.onpointermove=plot.onpointerdown=e=>inspect(Math.max(0,Math.min(n-1,Math.round((e.clientX-plot.getBoundingClientRect().left-47)*(n-1)/(w-68)))));
+ inspect(r.findIndex(a=>a[1]===d.high));
+ el('note').textContent='Source: reproducible, synthetic simulation created by OLYMPUS. '+n+' quarter-hour intervals. All observations are invented, not actual market outcomes. Independent educational project.';
+}
+pick.onchange=()=>choose(pick.selectedIndex);window.onresize=()=>choose(pick.selectedIndex,false);choose(data.length-1)
+__APP__
+</script></html>
