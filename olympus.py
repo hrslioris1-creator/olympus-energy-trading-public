@@ -12,7 +12,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import ExtraTreesRegressor
 from lightgbm import LGBMRegressor
 from xgboost import XGBRegressor
-from chronos import build, ROOT
+from chronos import build, ROOT, REGIONS, WEATHER
+from decisions import oracle, zeus
 
 
 def features(d):
@@ -30,7 +31,10 @@ def features(d):
         "flow sum",
     ]:
         x[k + " 72h ago"] = d[k].shift(72)
-    x[["Temperature", "Wind speed", "Radiation"]] = d.iloc[:, 4:7]
+    for key, label in zip(WEATHER, ["Temperature", "Wind speed", "Radiation"]):
+        regional = d[[region + " " + key for region in REGIONS]]
+        x[label + " mean"] = regional.mean(axis=1)
+        x[label + " spread"] = regional.std(axis=1)
     return x
 
 
@@ -125,6 +129,11 @@ def evaluate(d):
             hist, [0.1, 0.9], axis=0
         )
         panel.loc[ix, "MW"], panel.loc[ix, "MWh"] = storage(p, hist)
+        cutoff = len(d) - len(panel) + start - 48
+        regime = oracle(y.iloc[:cutoff])
+        policy = zeus(panel.loc[ix], regime, res.iloc[cutoff - 672 : cutoff].mean())
+        for key, value in {**regime, **policy}.items():
+            panel.loc[ix, key] = value
     return panel.iloc[672:].copy()
 
 
@@ -135,6 +144,7 @@ def publish(r, manifest):
     data = dict(
         start=r.index[0].isoformat() + "Z",
         sources=manifest,
+        regions=REGIONS,
         cols=list(r),
         rows=json.loads(r.to_json(orient="values", double_precision=5)),
     )

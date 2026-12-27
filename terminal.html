@@ -45,7 +45,7 @@
     }
     nav {
       display: grid;
-      grid-template-columns: repeat(6,minmax(0,1fr));
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       margin: 20px 0 8px;
       border-bottom: 1px solid #293849;
       gap: 4px;
@@ -172,14 +172,58 @@
         font-size: 12px;
       }
     }
-    nav button b {display:block; font-size:12px; letter-spacing:.06em; color:#59e2c6}
-    nav button.active {box-shadow:inset 0 -2px #59e2c6}
-    #shortcuts {display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
-    #shortcuts button {font-size:12px;padding:5px 9px;color:#c5d6e5}
-    #shortcuts b {color:#b4c2ff;font-size:11px}
-    article,.tile,details {scroll-margin-top:16px}
-    @media(max-width:850px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(max-width:420px){nav button{padding:7px 1px}nav button b{font-size:10px;letter-spacing:0}#shortcuts button{padding:4px 6px}}
+    nav button b {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: #59e2c6;
+    }
+    nav button.active {
+      box-shadow: inset 0 -2px #59e2c6;
+    }
+    #shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 16px;
+    }
+    #shortcuts button {
+      font-size: 12px;
+      padding: 5px 9px;
+      color: #c5d6e5;
+    }
+    #shortcuts b {
+      color: #b4c2ff;
+      font-size: 11px;
+    }
+    article,
+    .tile,
+    details {
+      scroll-margin-top: 16px;
+    }
+    form input {
+      width: 105px;
+    }
+    form {
+      align-items: end;
+    }
+    @media (max-width: 980px) {
+      nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 420px) {
+      nav button {
+        padding: 7px 1px;
+      }
+      nav button b {
+        font-size: 10px;
+        letter-spacing: 0;
+      }
+      #shortcuts button {
+        padding: 4px 6px;
+      }
+    }
   </style>
   <header>
     <b class="brand"><span>Λ</span> OLYMPUS <small>2.0</small></b
@@ -351,6 +395,313 @@
           keys.map((k) => k + " " + fmt(data[i][k])).join("  ·  ");
       };
     }
+    let regions,
+      region = "Attica",
+      book = [],
+      persistent = true;
+    const bookKey = "olympus-public-paper-v2",
+      countries = ["Greece", "Bulgaria", "Italy", "Romania"];
+    function validOrder(o) {
+      return (
+        o &&
+        /^\d{4}-\d{2}-\d{2}$/.test(o.day) &&
+        countries.includes(o.market) &&
+        ["Long", "Short"].includes(o.side) &&
+        Number.isInteger(o.first) &&
+        Number.isInteger(o.end) &&
+        o.first >= 0 &&
+        o.end <= 24 &&
+        o.end > o.first &&
+        valid(o.mw) &&
+        o.mw > 0 &&
+        o.mw <= 100 &&
+        valid(o.strike) &&
+        Math.abs(o.strike) <= 10000 &&
+        valid(o.fee) &&
+        o.fee >= 0 &&
+        o.fee <= 500
+      );
+    }
+    function saveBook() {
+      try {
+        localStorage.setItem(bookKey, JSON.stringify(book));
+      } catch {
+        persistent = false;
+      }
+    }
+    function settle(o) {
+      const hours = all.filter((r) => r.date === o.day).slice(o.first, o.end),
+        mwh = o.mw * (o.end - o.first),
+        signed = o.side === "Long" ? mwh : -mwh;
+      const marks = by(hours, o.market),
+        complete = marks.length === o.end - o.first && marks.every(valid);
+      return {
+        mwh,
+        signed,
+        pnl: complete ? signed * (avg(marks) - o.strike) - o.fee * mwh : null,
+      };
+    }
+    function portfolio() {
+      const marks = book.map(settle),
+        pnl = by(marks, "pnl").filter(valid);
+      const field = (title, key, value, min, max, step = "any") =>
+        "<label>" +
+        title +
+        '<br><input required type="number" name="' +
+        key +
+        '" min="' +
+        min +
+        '" max="' +
+        max +
+        '" step="' +
+        step +
+        '" value="' +
+        value +
+        '"></label>';
+      const select = (title, key, list) =>
+        "<label>" +
+        title +
+        '<br><select name="' +
+        key +
+        '">' +
+        list.map((x) => "<option>" + x + "</option>").join("") +
+        "</select></label>";
+      return (
+        box(
+          "HERMES   /   Paper portfolio",
+          "<p>Historical price swaps · " +
+            date.value +
+            ' UTC · choose a delivery date above. A long earns market minus strike, a short earns the reverse. Fee charged once per MWh.</p><form id="order" class="row">' +
+            select("Market", "market", countries) +
+            select("Direction", "side", ["Long", "Short"]) +
+            field("First hour", "first", 0, 0, 23, 1) +
+            field("End excluded", "end", 24, 1, 24, 1) +
+            field("Power MW", "mw", 1, 0.01, 100) +
+            field("Strike €/MWh", "strike", 100, -10000, 10000) +
+            field("Cost €/MWh", "fee", 1, 0, 500) +
+            '<button class="active">Add position</button></form><p id="warning" role="alert"></p>',
+        ) +
+        cards([
+          ["Net paper P&L", fmt(sum(pnl)), "€ · settled only"],
+          ["Gross energy", fmt(sum(by(marks, "mwh"))), "MWh · all entries"],
+          ["Net energy", fmt(sum(by(marks, "signed"))), "MWh · signed"],
+          ["Unpriced", book.length - pnl.length, "missing or expired"],
+        ]) +
+        box(
+          "Market exposure",
+          table(
+            ["Market", "Net MWh", "P&L €", "Shock +10 €/MWh · Δ€"],
+            countries.map((m) => {
+              const group = marks.filter((v, i) => book[i].market === m);
+              return [
+                m,
+                fmt(sum(by(group, "signed"))),
+                fmt(sum(by(group, "pnl").filter(valid))),
+                fmt(10 * sum(by(group, "signed"))),
+              ];
+            }),
+          ),
+        ) +
+        box(
+          "Position ledger",
+          "<p>" +
+            (persistent
+              ? "Stored in this browser only."
+              : "Storage unavailable · session only.") +
+            ' Positions reprice against the loaded snapshot. Editing or removing entries changes this simulation. Export before a date rolls out of the replay.</p><button id="ledger">Export portfolio ↓</button>' +
+            (book.length
+              ? table(
+                  [
+                    "Delivery",
+                    "Market",
+                    "UTC",
+                    "Side",
+                    "MW",
+                    "Strike",
+                    "Fee",
+                    "Net €",
+                    "Manage",
+                  ],
+                  book.map((o, i) => [
+                    o.day,
+                    o.market,
+                    o.first + "–" + o.end,
+                    o.side,
+                    fmt(o.mw),
+                    fmt(o.strike),
+                    fmt(o.fee),
+                    fmt(marks[i].pnl),
+                    '<button data-edit="' +
+                      i +
+                      '">Edit</button> <button data-remove="' +
+                      i +
+                      '">Remove</button>',
+                  ]),
+                )
+              : "<p>No paper positions yet.</p>"),
+        )
+      );
+    }
+    function bindBook() {
+      const form = $("#order");
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const o = Object.fromEntries(new FormData(form));
+        o.day = date.value;
+        for (const k of ["first", "end", "mw", "strike", "fee"])
+          o[k] = Number(o[k]);
+        if (!validOrder(o)) {
+          $("#warning").textContent = "End hour must follow the first hour.";
+          return;
+        }
+        const next = book.slice();
+        if (form.dataset.edit !== undefined) next[+form.dataset.edit] = o;
+        else next.push(o);
+        if (sum(next.map((x) => x.mw * (x.end - x.first))) > 10000) {
+          $("#warning").textContent = "Gross paper limit is 10,000 MWh.";
+          return;
+        }
+        book = next;
+        saveBook();
+        render();
+      };
+      document.querySelectorAll("[data-remove]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            book.splice(+b.dataset.remove, 1);
+            saveBook();
+            render();
+          }),
+      );
+      document.querySelectorAll("[data-edit]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            const o = book[+b.dataset.edit];
+            if (o.day < date.min || o.day > date.max) {
+              $("#warning").textContent = "Delivery outside this snapshot.";
+              return;
+            }
+            date.value = o.day;
+            render();
+            const f = $("#order");
+            f.dataset.edit = b.dataset.edit;
+            for (const k of Object.keys(o))
+              if (k !== "day") f.elements.namedItem(k).value = o[k];
+            f.querySelector("button").textContent = "Save changes";
+            f.scrollIntoView();
+          }),
+      );
+      $("#ledger").onclick = () => {
+        const a = document.createElement("a");
+        a.download = "Olympus-paper.csv";
+        a.href = URL.createObjectURL(
+          new Blob(
+            [
+              [
+                "date,market,side,first,end_exclusive,MW,strike,fee,net_EUR",
+                ...book.map((o) =>
+                  [
+                    o.day,
+                    o.market,
+                    o.side,
+                    o.first,
+                    o.end,
+                    o.mw,
+                    o.strike,
+                    o.fee,
+                    settle(o).pnl,
+                  ].join(","),
+                ),
+              ].join("\n"),
+            ],
+            { type: "text/csv" },
+          ),
+        );
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+    }
+    function brief(a) {
+      const r = a[0],
+        scale = r.scale;
+      const settled = days.filter((d) => d.every((x) => valid(x.Greece)));
+      const cash = (d) =>
+        sum(d.map((x) => x.MW * x.Greece - 2 * Math.max(x.MW, 0)));
+      const results = settled.map((d) => cash(d) * d[0].scale);
+      const label =
+        r.shiftAge < 0
+          ? "None"
+          : (r.shiftDirection > 0 ? "Upward" : "Downward") +
+            " · " +
+            r.shiftAge +
+            " days before cutoff";
+      return (
+        box(
+          "ZEUS   /   Dispatch review",
+          "<span>" +
+            (scale === 0
+              ? "Idle"
+              : scale < 1
+                ? "Scaled dispatch"
+                : "Full dispatch") +
+            " · " +
+            fmt(100 * scale, 1) +
+            "% of TITAN</span><p>" +
+            r.votes +
+            "/4 models estimate positive net cash flow. A recent CUSUM alert or a 3–1 vote halves eligible volume after stress sizing. Fewer than three votes or a nonpositive mean stops dispatch.</p>" +
+            table(
+              ["Selected UTC day", "Estimate"],
+              [
+                ["Four-model mean · full size", fmt(r.expected) + " €"],
+                ["Model dispersion · σ", fmt(r.modelDispersion) + " €"],
+                ["Adverse band · scaled", fmt(scale * r.adverse) + " €"],
+                ["Forecast RES vs prior 28 days", fmt(r.resDelta) + " MW"],
+                [
+                  "Realized paper net · scaled",
+                  a.every((x) => valid(x.Greece))
+                    ? fmt(scale * cash(a)) + " €"
+                    : "Unpriced",
+                ],
+              ],
+            ) +
+            "<p>Replay comparison · " +
+            settled.length +
+            " complete days at €2/MWh discharged. Positions are hypothetical.</p>" +
+            table(
+              ["Policy", "Net €", "Loss days"],
+              [
+                [
+                  "ZEUS",
+                  fmt(sum(results)),
+                  results.filter((v) => v < 0).length,
+                ],
+                [
+                  "TITAN",
+                  fmt(sum(settled.map(cash))),
+                  settled.filter((d) => cash(d) < 0).length,
+                ],
+                ["Idle", 0, 0],
+              ],
+            ),
+        ) +
+        box(
+          "ORACLE   /   Structural shifts",
+          table(
+            ["Two-sided CUSUM", "Reading"],
+            [
+              ["Last shift alert", label],
+              [
+                "Up / down accumulators",
+                fmt(r.cusumUp) + " / " + fmt(r.cusumDown),
+              ],
+              ["Hourly spike threshold", fmt(r.spike) + " €/MWh"],
+            ],
+          ) +
+            "<p>Daily means compared with the prior 28 days. Scores reset at 4. A 48-hour embargo separates monitoring from the selected day. Alerts are statistical signals, not proof of structural change.</p>",
+        )
+      );
+    }
+
     function risk() {
       let rng = 391,
         rand = () => (rng = (16807 * rng) % 2147483647) / 2147483647;
@@ -469,7 +820,7 @@
             "high",
           ]) +
           box(
-            "ZEUS   /   Daily brief",
+            "Market context",
             "<span>" +
               (delta > 20
                 ? "Elevated"
@@ -486,6 +837,7 @@
               fmt(a[0].spike) +
               " €/MWh. Low and high are empirical 10th and 90th percentiles using earlier forecast errors.</p>",
           ) +
+          brief(a) +
           hourly(["Greece", "Blend", "low", "high"]);
       }
       if (tab === 1)
@@ -527,13 +879,42 @@
           ]) +
           graph("Greek system · MW", a, ["Load", "Solar", "Wind onshore"]) +
           box(
-            "Attica · archived 48-hour weather forecasts",
-            hourly([
-              "temperature_2m",
-              "wind_speed_100m",
-              "shortwave_radiation",
-            ]) +
-              "<p>°C · km/h · W/m² at 38° N, 23.7° E. RES is the national generation model estimate. Weather at one location is a proxy.</p>",
+            "AEOLUS   /   Regional weather · 48h lead",
+            table(
+              ["Location", "Mean °C", "Wind km/h", "Solar W/m²"],
+              Object.keys(regions).map((place) => [
+                place,
+                ...[
+                  "temperature_2m",
+                  "wind_speed_100m",
+                  "shortwave_radiation",
+                ].map((k) => fmt(avg(by(a, place + " " + k)))),
+              ]),
+            ) +
+              '<p>Both models use hourly means and spatial dispersion across six points. Solar radiation includes night hours.</p><label>Hourly detail <select id="region">' +
+              Object.keys(regions)
+                .map(
+                  (name) =>
+                    "<option " +
+                    (name === region ? "selected" : "") +
+                    ">" +
+                    name +
+                    "</option>",
+                )
+                .join("") +
+              "</select></label> · " +
+              regions[region].join(", ") +
+              table(
+                ["UTC", "°C", "Wind km/h", "Solar W/m²"],
+                a.map((r, i) => [
+                  i + ":00",
+                  ...[
+                    "temperature_2m",
+                    "wind_speed_100m",
+                    "shortwave_radiation",
+                  ].map((k) => fmt(r[region + " " + k])),
+                ]),
+              ),
           );
       }
       if (tab === 3) {
@@ -625,6 +1006,7 @@
             risk() +
             "</div>",
         );
+      if (tab === 6) body = portfolio();
       main.innerHTML =
         "<h1>" +
         [
@@ -634,6 +1016,7 @@
           "Forecast lab",
           "Battery dispatch",
           "Risk & scenarios",
+          "Paper portfolio",
         ][tab] +
         "</h1>" +
         body;
@@ -642,6 +1025,12 @@
           fee = +e.target.value;
           $("output").value = fee;
           $("#risk").innerHTML = risk();
+        };
+      if (tab === 6) bindBook();
+      if (tab === 2)
+        $("#region").onchange = (e) => {
+          region = e.target.value;
+          render();
         };
       charts.forEach(draw);
     }
@@ -654,6 +1043,13 @@
             .stream()
             .pipeThrough(new DecompressionStream("gzip")),
         ).json();
+      regions = d.regions;
+      try {
+        const saved = JSON.parse(localStorage.getItem(bookKey) || "[]");
+        if (Array.isArray(saved)) book = saved.filter(validOrder);
+      } catch {
+        persistent = false;
+      }
       all = d.rows.map((r, i) => ({
         ...Object.fromEntries(d.cols.map((k, j) => [k, r[j]])),
         date: iso(Date.parse(d.start) + 3600000 * i),
@@ -662,33 +1058,59 @@
       date.min = all[0].date;
       date.value = date.max = all.at(-1).date;
       $("#stamp").textContent = "REPLAY   /   " + date.min + " — " + date.max;
-      $("#sources").innerHTML = Object.entries(d.sources)
-        .map(
-          ([k, [url, hash]]) =>
-            '<p><a href="' +
-            url +
-            '">' +
-            k +
-            "</a> <code>" +
-            hash +
-            "</code></p>",
-        )
-        .join("");
-      const modules = ["HELIOS", "POSEIDON", "AEOLUS", "PROMETHEUS", "TITAN", "AEGIS"];
-      ["Overview", "Europe", "Renewables", "Models", "Storage", "Risk"].forEach(
-        (name, i) => {
-          let b = document.createElement("button");
-          b.innerHTML = "<b>" + modules[i] + "</b>" + name;
-          b.onclick = () => {
-            tab = i;
-            render();
-          };
-          $("nav").append(b);
-        },
-      );
+      $("#sources").innerHTML =
+        "<p>CHRONOS · " +
+        Object.keys(d.sources).length +
+        " files · last delivery " +
+        date.max +
+        " UTC · " +
+        all.filter((r) => valid(r.Greece)).length +
+        "/" +
+        all.length +
+        " Greek prices · <a href='https://github.com/hrslioris1-creator/olympus-energy-trading-public/actions/workflows/refresh.yml'>Refresh history</a></p>" +
+        Object.entries(d.sources)
+          .map(
+            ([k, [url, hash]]) =>
+              '<p><a href="' +
+              url +
+              '">' +
+              k +
+              "</a> <code>" +
+              hash +
+              "</code></p>",
+          )
+          .join("");
+      const modules = [
+        "HELIOS",
+        "POSEIDON",
+        "AEOLUS",
+        "PROMETHEUS",
+        "TITAN",
+        "AEGIS",
+        "HERMES",
+      ];
+      [
+        "Overview",
+        "Europe",
+        "Renewables",
+        "Models",
+        "Storage",
+        "Risk",
+        "Portfolio",
+      ].forEach((name, i) => {
+        let b = document.createElement("button");
+        b.innerHTML = "<b>" + modules[i] + "</b>" + name;
+        b.onclick = () => {
+          tab = i;
+          render();
+        };
+        $("nav").append(b);
+      });
       for (const [module, label, page] of [
-        ["ZEUS", "Brief", 0], ["ORACLE", "Alerts", 0],
-        ["ATHENA", "SHAP", 3], ["HERMES", "Settlement", 4],
+        ["ZEUS", "Review", 0],
+        ["ORACLE", "Shifts", 0],
+        ["ATHENA", "SHAP", 3],
+        ["HERMES", "Portfolio", 6],
         ["CHRONOS", "Sources", null],
       ]) {
         const button = document.createElement("button");
@@ -699,15 +1121,21 @@
           else {
             tab = page;
             render();
-            target = [...main.querySelectorAll("article,.tile")].find(
-              el => el.textContent.trim().startsWith(module)
+            target = [...main.querySelectorAll("article")].find((el) =>
+              el.textContent.trim().startsWith(module),
             );
           }
           target.tabIndex = -1;
-          target.focus({preventScroll:true});
-          target.scrollIntoView({block:"start"});
+          target.focus({ preventScroll: true });
+          target.scrollIntoView({ block: "start" });
           if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-            target.animate([{backgroundColor:"#245154"},{backgroundColor:"transparent"}],650);
+            target.animate(
+              [
+                { backgroundColor: "#245154" },
+                { backgroundColor: "transparent" },
+              ],
+              650,
+            );
         };
         $("#shortcuts").append(button);
       }
@@ -750,7 +1178,7 @@
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       };
-      window.onresize = render;
+      window.onresize = () => charts.forEach(draw);
       render();
     }
     start().catch(

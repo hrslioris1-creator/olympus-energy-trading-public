@@ -1,5 +1,8 @@
 name: Refresh European replay
 on:
+  push:
+    branches: [main]
+    paths: ['chronos.py', 'olympus.py', 'decisions.py', '.github/workflows/refresh.yml']
   schedule:
     - cron: '37 9 * * *'
   workflow_dispatch:
@@ -8,7 +11,7 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: olympus-refresh
   cancel-in-progress: false
 jobs:
   refresh:
@@ -32,3 +35,8 @@ jobs:
         with:
           path: site
       - uses: actions/deploy-pages@v4
+        if: github.event_name != 'push'
+      - name: Record snapshot checks
+        run: |
+          echo "Validated end date $(date -u -d '3 days ago' +%F) UTC" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum demo/index.html >> "$GITHUB_STEP_SUMMARY"
