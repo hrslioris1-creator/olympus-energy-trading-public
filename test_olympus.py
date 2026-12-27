@@ -101,3 +101,18 @@ class MarketTests(unittest.TestCase):
             self.assertIn(k, obj["sources"])
             for field in WEATHER:
                 self.assertGreater(d[k + " " + field].count(), 0.9 * len(d))
+
+    def test_market_archive(self):
+        html = Path("demo/index.html").read_text()
+        payload = re.search(r"H4sI[A-Za-z0-9+/=]{1000,}", html)[0]
+        obj = json.loads(gzip.decompress(base64.b64decode(payload)))
+        self.assertEqual(len(obj["archive"]) + len(obj["rows"]), 723 * 24)
+        self.assertEqual(
+            pd.Timestamp(obj["archiveStart"]) + pd.Timedelta(hours=len(obj["archive"])),
+            pd.Timestamp(obj["start"]),
+        )
+        self.assertNotIn("Blend", obj["archiveCols"])
+        self.assertIn("Greece", obj["archiveCols"])
+        self.assertTrue(
+            all(len(row) == len(obj["archiveCols"]) for row in obj["archive"])
+        )

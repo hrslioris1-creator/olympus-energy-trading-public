@@ -240,6 +240,12 @@
       →</button
     ><small>UTC · 1 hour</small><button id="csv">Export day ↓</button>
   </div>
+  <div class="tools" style="margin-top: 8px">
+    <button id="first">First day</button
+    ><button id="testStart">Model start</button
+    ><button id="latest">Latest</button
+    ><small id="period" aria-live="polite"></small>
+  </div>
   <main>Opening the research snapshot…</main>
   <footer>
     Independent research · Historical forecasts and simulated outcomes · No live
@@ -301,6 +307,7 @@
       box = (title, body) =>
         "<article><h2>" + title + "</h2>" + body + "</article>";
     let all,
+      testDays,
       days,
       tab = 0,
       charts,
@@ -624,7 +631,7 @@
     function brief(a) {
       const r = a[0],
         scale = r.scale;
-      const settled = days.filter((d) => d.every((x) => valid(x.Greece)));
+      const settled = testDays.filter((d) => d.every((x) => valid(x.Greece)));
       const cash = (d) =>
         sum(d.map((x) => x.MW * x.Greece - 2 * Math.max(x.MW, 0)));
       const results = settled.map((d) => cash(d) * d[0].scale);
@@ -705,7 +712,7 @@
     function risk() {
       let rng = 391,
         rand = () => (rng = (16807 * rng) % 2147483647) / 2147483647;
-      const sim = days
+      const sim = testDays
         .filter((a) => a.every((r) => valid(r.Greece)))
         .map((a) =>
           sum(a.map((r) => r.MW * r.Greece - fee * Math.max(0, r.MW))),
@@ -722,7 +729,7 @@
         simple = 0,
         limited = 0,
         cuts = 0;
-      for (const [iDay, day] of days
+      for (const [iDay, day] of testDays
         .filter((d) => d.every((r) => valid(r.Greece)))
         .entries()) {
         const pnl = sim[iDay];
@@ -794,8 +801,35 @@
         });
       $("#prev").disabled = date.value === date.min;
       $("#next").disabled = date.value === date.max;
+      const start = testDays[0][0].date,
+        archive = date.value < start;
+      $("#period").textContent =
+        (archive ? "Market archive" : "Model replay") +
+        " · Evaluation " +
+        start +
+        " – " +
+        date.max;
       let body = "";
-      if (tab === 0) {
+      if (archive && tab === 0) {
+        body =
+          cards([
+            [
+              "Greek mean",
+              fmt(avg(price)),
+              "€/MWh · " + price.length + "/24 hours",
+            ],
+            ["Minimum", fmt(Math.min(...price)), "€/MWh"],
+            ["Maximum", fmt(Math.max(...price)), "€/MWh"],
+            [
+              "Negative prices",
+              price.filter((x) => x < 0).length,
+              "observed hours",
+            ],
+          ]) +
+          graph("HELIOS   /   Historical prices · €/MWh", a, ["Greece"]) +
+          hourly(["Greece", "Bulgaria", "Italy", "Romania"]);
+      }
+      if (tab === 0 && !archive) {
         const peak = pred.indexOf(Math.max(...pred)),
           delta = avg(pred) - a[0].center;
         body =
@@ -873,10 +907,11 @@
                 : null),
         );
         body =
-          graph("AEOLUS   /   Solar + onshore wind · MW", a, [
-            "Actual",
-            "RES",
-          ]) +
+          graph(
+            "AEOLUS   /   Solar + onshore wind · MW",
+            a,
+            archive ? ["Actual"] : ["Actual", "RES"],
+          ) +
           graph("Greek system · MW", a, ["Load", "Solar", "Wind onshore"]) +
           box(
             "AEOLUS   /   Regional weather · 48h lead",
@@ -917,7 +952,7 @@
               ),
           );
       }
-      if (tab === 3) {
+      if (tab === 3 && !archive) {
         const keys = [
           "Weekly",
           "Ridge",
@@ -975,7 +1010,7 @@
           ) +
           hourly(keys);
       }
-      if (tab === 4) {
+      if (tab === 4 && !archive) {
         const out = sum(a.map((r) => Math.max(0, r.MW)));
         body =
           cards([
@@ -1002,11 +1037,22 @@
             fee +
             '</output><br><input type="range" min="0" max="200" value="' +
             fee +
-            '"></label><p>All complete days · fixed dispatch, changing settlement cost only</p><div id="risk">' +
+            '"></label><p>Complete evaluation days only · fixed dispatch, changing settlement cost only</p><div id="risk">' +
             risk() +
             "</div>",
         );
       if (tab === 6) body = portfolio();
+      if (archive && [0, 3, 4, 5].includes(tab)) {
+        const note = box(
+          "Market archive · " + date.value,
+          "<p>This date precedes the 84-day test. Model forecasts, battery schedules and risk results cover " +
+            start +
+            " to " +
+            date.max +
+            " only.</p><button id='jump'>Open first model day →</button>",
+        );
+        body = tab === 0 ? body + note : note + body;
+      }
       main.innerHTML =
         "<h1>" +
         [
@@ -1026,6 +1072,7 @@
           $("output").value = fee;
           $("#risk").innerHTML = risk();
         };
+      if ($("#jump")) $("#jump").onclick = () => $("#testStart").click();
       if (tab === 6) bindBook();
       if (tab === 2)
         $("#region").onchange = (e) => {
@@ -1054,8 +1101,24 @@
         ...Object.fromEntries(d.cols.map((k, j) => [k, r[j]])),
         date: iso(Date.parse(d.start) + 3600000 * i),
       }));
+      const archive = d.archive.map((r, i) => ({
+        ...Object.fromEntries(d.archiveCols.map((k, j) => [k, r[j]])),
+        date: iso(Date.parse(d.archiveStart) + 3600000 * i),
+      }));
+      all = archive.concat(all);
       days = range(all.length / 24).map((i) => all.slice(24 * i, 24 * i + 24));
+      testDays = days.slice(archive.length / 24);
       date.min = all[0].date;
+      for (const [id, value] of [
+        ["first", date.min],
+        ["testStart", testDays[0][0].date],
+        ["latest", all.at(-1).date],
+      ]) {
+        $("#" + id).onclick = () => {
+          date.value = value;
+          render();
+        };
+      }
       date.value = date.max = all.at(-1).date;
       $("#stamp").textContent = "REPLAY   /   " + date.min + " — " + date.max;
       $("#sources").innerHTML =
@@ -1125,6 +1188,7 @@
               el.textContent.trim().startsWith(module),
             );
           }
+          target ??= $("#jump") || main;
           target.tabIndex = -1;
           target.focus({ preventScroll: true });
           target.scrollIntoView({ block: "start" });
@@ -1153,11 +1217,13 @@
       };
       $("#csv").onclick = () => {
         const link = document.createElement("a");
+        const fields =
+          date.value < testDays[0][0].date ? d.archiveCols : d.cols;
         link.download = "Olympus-" + date.value + ".csv";
         link.href = URL.createObjectURL(
           new Blob(
             [
-              ["UTC", ...d.cols.map((k) => k.replace("@", "SHAP "))].join(",") +
+              ["UTC", ...fields.map((k) => k.replace("@", "SHAP "))].join(",") +
                 "\n" +
                 all
                   .filter((r) => r.date === date.value)
@@ -1165,7 +1231,7 @@
                     [
                       r.date + "T" + String(i).padStart(2, "0") + ":00Z",
                       ...by(
-                        d.cols.map((k) => ({ v: r[k] })),
+                        fields.map((k) => ({ v: r[k] })),
                         "v",
                       ),
                     ].join(","),

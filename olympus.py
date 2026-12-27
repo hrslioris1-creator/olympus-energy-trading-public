@@ -137,12 +137,20 @@ def evaluate(d):
     return panel.iloc[672:].copy()
 
 
-def publish(r, manifest):
+def publish(r, manifest, d):
+    history = d.loc[d.index < r.index[0]]
+    if not d.index.equals(
+        pd.date_range(d.index[0], periods=723 * 24, freq="h")
+    ) or not r.index.equals(d.index[-84 * 24 :]):
+        raise ValueError("Noncontiguous history or overlapping evaluation")
     if r.Greece.isna().mean() > 0.05:
         raise ValueError("Incomplete evaluation")
     r.to_csv(ROOT / "evaluation.csv")
     data = dict(
         start=r.index[0].isoformat() + "Z",
+        archiveStart=history.index[0].isoformat() + "Z",
+        archiveCols=list(history),
+        archive=json.loads(history.to_json(orient="values", double_precision=5)),
         sources=manifest,
         regions=REGIONS,
         cols=list(r),
@@ -170,4 +178,4 @@ if __name__ == "__main__":
     d, manifest = build(args.end, args.offline)
     r = evaluate(d)
     (ROOT / "sources.json").write_text(json.dumps(manifest))
-    publish(r, manifest)
+    publish(r, manifest, d)

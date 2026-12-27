@@ -2,6 +2,8 @@
 
 [Open HELIOS →](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/) · [Greek guide](START-GR.md) · [Data & attribution](docs/DATA-POLICY.md) · [Methods](docs/ARCHITECTURE.md) · [Original synthetic lab](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/synthetic.html)
 
+**Date navigation** · First day opens the start of the rolling 723-day market archive. Model start jumps to the final 84 days of out-of-sample evaluation. Latest returns to the last delivery day. Earlier CSV exports contain source fields only. Storage, model and risk statistics use only the evaluation period.
+
 **Can an hourly Greek price model outperform last week's price, and how sensitive is a battery schedule to forecast errors?** Explore historical European day-ahead prices, Greek electricity flows, weather and generation. All forecasts are retrospective estimates. All trades are simulations.
 
 ## The eleven OLYMPUS modules
