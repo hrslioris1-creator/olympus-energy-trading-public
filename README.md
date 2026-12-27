@@ -1,4 +1,10 @@
-# OLYMPUS 2.1 • European power markets
+# OLYMPUS 2.4 • PROMETHEIA Phase A
+
+Open the downloaded **demo/index.html** directly in a modern browser. Choose **JANUS II · Πολλά αρχεία** for multi-file DAM analysis. See [Greek instructions](START-GR.md) and [implementation log](docs/PROMETHEIA-A.md). The hosted demo follows the deployed main branch and may differ.
+
+JANUS II accepts hourly or quarter-hourly CSV/XLSX. Custom uses only imported series. Hybrid adds labeled historical comparisons for compatible hourly EUR/MWh observations. No files are sent to a server. Optional PostgreSQL persistence runs separately via [chronos_store.py](chronos_store.py). New forecasts from imports are outside Phase A.
+
+## Historical replay and single-file workflow (2.1)
 
 [Open HELIOS →](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/) · [Greek guide](START-GR.md) · [Data & attribution](docs/DATA-POLICY.md) · [Methods](docs/ARCHITECTURE.md) · [Original synthetic lab](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/synthetic.html)
 
@@ -8,7 +14,7 @@
 
 ## JANUS · Import Excel or CSV
 
-Choose **JANUS → Import Excel / CSV** and try the downloadable example. Replace its illustrative prices with one market's hourly prices. Select the worksheet, verify the detected columns, choose the time zone and click **Validate & analyse**.
+Choose **JANUS 2.1 · Single file** and try the downloadable example. Replace its illustrative prices with one market's hourly prices. Select the worksheet, verify the detected columns, choose the time zone and click **Validate & analyse**.
 
 - **Custom** displays only your observations, including negative prices, gaps and daily curves.
 - **Hybrid** pairs each price with the original Greek, Bulgarian, Italian and Romanian benchmarks at the same UTC hour. Mean spread is imported minus benchmark. Pearson correlation requires at least two matched observations and nonconstant values. The reported counts can differ by country.

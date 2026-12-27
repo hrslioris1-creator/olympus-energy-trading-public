@@ -16,3 +16,6 @@ __pycache__/
 *.pyc
 *.log
 .DS_Store
+
+chronos-v*.json
+recovered.json

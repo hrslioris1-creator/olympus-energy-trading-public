@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>OLYMPUS 2.1 • European power</title>
+  /><title>OLYMPUS 2.4 • European power</title>
   <style>
     * {
       box-sizing: border-box;
@@ -262,14 +262,135 @@
     #janus input[type="file"] {
       width: 100%;
     }
+    #phase label {
+      min-width: 0;
+      max-width: 100%;
+    }
+    #phase {
+      overflow-wrap: anywhere;
+    }
+    #phase summary {
+      cursor: pointer;
+      color: #59e2c6;
+      padding: 8px 0;
+    }
+    #phase input,
+    #phase select {
+      max-width: 100%;
+      display: block;
+    }
+    #phase label {
+      min-width: 0;
+    }
+    #phase .mapping {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      gap: 10px;
+    }
+    #phase td,
+    #phase th {
+      white-space: normal;
+      min-width: 100px;
+    }
+    #phase .scroll {
+      overflow: auto;
+      max-height: 340px;
+    }
+    #phase th {
+      position: sticky;
+      top: 0;
+      background: #112237;
+    }
+    #phase article {
+      margin: 14px 0;
+    }
+    #phase .warn {
+      color: #ffcb86;
+    }
+    #phase h2 {
+      letter-spacing: normal;
+    }
+    #phase svg {
+      width: 100%;
+      height: auto;
+    }
+    #phase [hidden] {
+      display: none;
+    }
   </style>
   <header>
-    <b class="brand"><span>Λ</span> OLYMPUS <small>2.1</small></b
+    <b class="brand"><span>Λ</span> OLYMPUS <small>2.4</small></b
     ><span id="stamp">HISTORICAL REPLAY</span>
   </header>
   <div id="modes" class="row">
     <button id="demoMode" class="active">Demo · European history</button
-    ><button id="launch">JANUS · Import Excel / CSV</button>
+    ><button id="launch">JANUS 2.1 · Single file</button
+    ><button id="phaseBtn">JANUS II · Πολλά αρχεία</button>
+  </div>
+  <div id="phase" lang="el" hidden>
+    <h1>JANUS II <small> / Τιμές αγοράς επόμενης ημέρας</small></h1>
+    <p>
+      Φόρτωσε ένα ή περισσότερα αρχεία τιμών DAM. Έλεγξε τις προτεινόμενες
+      αντιστοιχίσεις πριν δημιουργήσεις έκδοση. Τα αρχεία μένουν στη μνήμη αυτής
+      της καρτέλας.
+    </p>
+    <article>
+      <div class="row">
+        <label
+          >CSV ή Excel (.xlsx)
+          <input id="batch" type="file" multiple accept=".csv,.xlsx"
+        /></label>
+        <button id="example">Πρότυπο DAM · CSV</button
+        ><button id="clearA">Επαναφορά</button>
+      </div>
+      <details>
+        <summary>Οδηγίες και όροι · DAM, UTC, MWh, θερινή ώρα</summary>
+        <p>
+          DAM είναι η αγορά επόμενης ημέρας. Κάθε γραμμή δίνει τιμή για την αρχή
+          μιας περιόδου παράδοσης, π.χ. 2025-01-01T00:15Z και −4 EUR/MWh. Μία
+          μεγαβατώρα (MWh) ισούται με 1.000 kWh. Το Z δηλώνει παγκόσμια ώρα UTC.
+          Η ρητή διαφορά από UTC υπερισχύει της ζώνης. Στην αλλαγή ώρας γράψε
+          π.χ. 03:00+03:00 και 03:00+02:00 με την ημερομηνία.
+        </p>
+        <p>
+          Μία αγορά και μία μονάδα ανά φύλλο. Έως 10 αρχεία των 10 MB, 50.000
+          εγγραφές ανά αρχείο, 256 στήλες. CSV UTF-8 ή XLSX με τιμές χωρίς
+          τύπους. Ξεχωριστή ώρα 0–23 ή HH:MM. Το πρότυπο περιέχει συνθετικές
+          τιμές.
+        </p>
+      </details>
+      <div id="maps"></div>
+      <p id="statusA" role="status"></p>
+      <button id="applyA" disabled>Έλεγχος και νέα έκδοση</button>
+    </article>
+    <article>
+      <h2>CHRONOS II · Ιστορικό εκδόσεων</h2>
+      <div class="row">
+        <label>Σύνολο συνεδρίας<select id="versions"></select></label
+        ><button id="archiveA" disabled>Εξαγωγή για PostgreSQL</button
+        ><label
+          >Ανάκτηση JSON<input id="restoreA" type="file" accept=".json"
+        /></label>
+      </div>
+      <p>
+        Κάθε έκδοση είναι αυτοτελής. Η επαναφορά ή το κλείσιμο διαγράφει τη
+        συνεδρία. Για μόνιμη αποθήκευση χρησιμοποίησε το τοπικό εργαλείο
+        PostgreSQL του έργου.
+      </p>
+      <div id="quality"></div>
+    </article>
+    <article id="resultsA" hidden>
+      <div class="row">
+        <label
+          >Λειτουργία<select id="viewA">
+            <option>Custom</option>
+            <option>Hybrid</option>
+          </select></label
+        ><label>Σειρά<select id="seriesA"></select></label
+        ><label>Περίοδος UTC<select id="periodA"></select></label>
+      </div>
+      <div id="reportA" aria-live="polite"></div>
+    </article>
   </div>
   <div id="janus" hidden>
     <h1>JANUS <small> / Data integration</small></h1>
@@ -1416,12 +1537,11 @@
           data[1].join(" | ").slice(0, 200);
         id("mapping").hidden = false;
       }
-      function timestamp(raw, extra, zone, local) {
+      function timestamp(raw, extra, zone, local, step = 60, book = workbook) {
         let t,
           offset = "";
         if (/^\d{5}(\.\d+)?$/.test(raw))
-          t =
-            Math.round((+raw - (workbook?.epoch ?? 25569)) * 24 * 3600) * 1000;
+          t = Math.round((+raw - (book?.epoch ?? 25569)) * 24 * 3600) * 1000;
         else {
           const m = raw.match(
             /^(\d{1,4})[-/.](\d{1,2})[-/.](\d{1,4})(?:[T ](\d{1,2}):(\d\d)(?::(\d\d)(?:\.0+)?)?)?(Z|[+-]\d\d:?\d\d)?$/i,
@@ -1431,7 +1551,7 @@
           const mo = +m[2],
             hr = +(m[4] || 0);
           offset = m[7] || "";
-          t = Date.UTC(yr, mo - 1, day, hr);
+          t = Date.UTC(yr, mo - 1, day, hr, +(m[5] || 0));
           const d = new Date(t);
           if (
             yr < 1900 ||
@@ -1439,27 +1559,33 @@
             hr > 23 ||
             d.getUTCMonth() !== mo - 1 ||
             d.getUTCDate() !== day ||
-            +m[5] > 0 ||
+            +m[5] >= 60 ||
+            +m[5] % step > 0 ||
             +m[6] > 0
           )
-            fail("Invalid date or non-hourly time.");
+            fail("Invalid date or non-hourly time. Check minutes and step.");
         }
         if (extra !== null) {
           if (
-            workbook &&
+            book &&
             /^0[.]\d+$/.test(extra) &&
-            Math.abs(+extra * 24 - Math.round(+extra * 24)) < 1e-7
+            Math.abs(
+              +extra * (1440 / step) - Math.round(+extra * (1440 / step)),
+            ) < 1e-7
           )
-            extra = String(Math.round(+extra * 24));
+            extra =
+              Math.floor(+extra * 24 + 1e-8) +
+              ":" +
+              String(Math.round(+extra * 1440) % 60).padStart(2, "0");
           if (
             t % 86400000 ||
-            !/^\d{1,2}(?::00(?::00)?)?$/.test(extra) ||
+            !/^\d{1,2}(?::[0-5]\d(?::00)?)?$/.test(extra) ||
             parseInt(extra) > 23
           )
             fail("Use dates with separate hours 0–23.");
-          t += parseInt(extra) * H;
+          t += parseInt(extra) * H + Number(extra.split(":")[1] || 0) * 60000;
         }
-        if (t % H !== 0) fail("Only whole hours are accepted.");
+        if (t % (step * 60000)) fail("Ελέγξτε το χρονικό βήμα.");
         if (offset) {
           if (offset.toUpperCase() === "Z") return t;
           const digits = offset.slice(1).replace(":", "");
@@ -1483,6 +1609,738 @@
           );
         return matches[0];
       }
+      {
+        const el = (tag, parent, value) => {
+          const a = document.createElement(tag);
+          parent.append(a);
+          if (value != null) a.textContent = value;
+          return a;
+        };
+        const zones = {
+          Greece: "Europe/Athens",
+          Bulgaria: "Europe/Sofia",
+          Italy: "Europe/Rome",
+          Romania: "Europe/Bucharest",
+        };
+        const markets = {
+          Greece: /\b(gr|el|greece|greek|grc)\b|ελλαδα/i,
+          Bulgaria: /\b(bg|bulgaria|bgr)\b/i,
+          Italy: /\b(it|italy|ita)\b/i,
+          Romania: /\b(ro|romania|rou)\b/i,
+        };
+        function marketOf(s) {
+          const keys = countries.filter((k) =>
+            markets[k].test(norm(s).replaceAll("_", " ")),
+          );
+          return keys.length === 1 ? keys[0] : "";
+        }
+        const norm = (s) =>
+          String(s ?? "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+        const note = (root, s) => el("p", root, s);
+        function fold(root, title) {
+          const d = el("details", root);
+          el("summary", d, title);
+          return d;
+        }
+        function select(root, label, values, value) {
+          const box = el("label", root, label),
+            a = el("select", box);
+          for (const [v, name] of values) a.add(new Option(name, v));
+          a.value = String(value);
+          return a;
+        }
+        const choices = (xs) => xs.map((x) => [x, x]);
+        let batch = [],
+          snapshots = [],
+          serial = 0;
+        const status = (s) => (id("statusA").textContent = s);
+        id("phaseBtn").onclick = () => {
+          display(true);
+          id("janus").hidden = true;
+          id("launch").classList.remove("active");
+          id("phase").hidden = false;
+          id("phaseBtn").classList.add("active");
+          id("stamp").textContent = "ΠΡΟΜΗΘΕΙΑ   /   ΦΑΣΗ Α";
+          charts = [];
+        };
+        id("example").onclick = () =>
+          download(
+            "DAM-example.csv",
+            "UTC,Market,Price_EUR_MWh\r\n" +
+              Array.from(
+                { length: 24 },
+                (_, i) =>
+                  "2025-01-01T" +
+                  String(i).padStart(2, "0") +
+                  ":00Z,GR," +
+                  (i * 3 - 5),
+              ).join("\r\n"),
+          );
+        function invalidate() {
+          id("resultsA").hidden = true;
+          id("quality").replaceChildren();
+          id("versions").value = "";
+          id("archiveA").disabled = true;
+          status("Έλεγξε τις επιλογές και πάτησε «Έλεγχος και νέα έκδοση».");
+        }
+        function mapFile(f) {
+          const root = f.root;
+          root.replaceChildren();
+          const rows = f.data;
+          if (rows.length < 2) fail("Χρειάζονται επικεφαλίδες και τιμές.");
+          const h = Array.from(rows[0], (x) => x || ""),
+            find = (re) => h.findIndex((x) => re.test(norm(x)));
+          const dt = find(/timestamp|datetime|date|ημερομηνια|^utc|χρον/),
+            hour = find(/^(hour|time|ωρα)$/),
+            price = find(
+              /price|mcp|τιμη|eur.*mwh|€|^greece$|^italy$|^romania$|^bulgaria$/,
+            );
+          const country = find(/^(country|market|zone|area|χωρα|αγορα)$/),
+            currency = find(/^currency$|νομισμα/),
+            unit = find(/^unit$|μοναδα/),
+            tz = find(/timezone|time.zone|ζωνη/);
+          const first = rows[1],
+            meta = [
+              f.name,
+              h[price],
+              first[country],
+              first[find(/^source$/)],
+            ].join(" ");
+          const m = marketOf(first[country] || meta);
+          const money = norm(
+            [h[price], first[currency], first[unit]].join(" "),
+          );
+          const cur = money.match(/eur|€|usd|\$|ron|bgn|gbp/)?.[0];
+          const explicitOffsets = rows
+            .slice(1)
+            .every((r) => /(Z|[+-]\d\d:?\d\d)$/i.test(r[dt] || ""));
+          const zone =
+            /utc/i.test(h[dt]) || explicitOffsets
+              ? "UTC"
+              : first[tz] ||
+                Object.values(zones).find((z) => h[dt]?.includes(z)) ||
+                zones[m] ||
+                "";
+          if (explicitOffsets)
+            note(
+              root,
+              "Οι ρητές ενδείξεις ώρας ανά γραμμή μετατρέπονται σε UTC και υπερισχύουν της επιλογής ζώνης.",
+            );
+          const freq = rows.slice(1).some((r) => {
+            let v = r[hour >= 0 ? hour : dt] || "";
+            return (
+              /:(15|30|45)(?![0-9])/.test(v) ||
+              (!!f.book &&
+                Number.isFinite(+v) &&
+                Math.abs(+v * 24 - Math.round(+v * 24)) > 1e-6)
+            );
+          })
+            ? 15
+            : 60;
+          note(
+            root,
+            rows.length - 1 + " εγγραφές · " + first.join(" | ").slice(0, 230),
+          );
+          if (
+            price < 0 &&
+            (/year|month|ετος|μηνας|generation|παραγωγη|twh|gwh/.test(
+              norm(h.join(" ")),
+            ) ||
+              /^\d{4}(-\d\d)?$/.test(first[dt]))
+          ) {
+            note(
+              root,
+              "Η ετήσια ή μηνιαία παραγωγή μετρά ενέργεια. Λείπουν τιμές DAM ανά ώρα ή 15λεπτο για ωριαία πρόβλεψη. Κατέβασε το πρότυπο DAM και πρόσθεσε ιστορικές τιμές.",
+            ).className = "warn";
+          }
+          const grid = el("div", root);
+          grid.className = "mapping";
+          const cols = [
+              ["-1", "—"],
+              ...h.map((x, i) => [i, x || "#" + (i + 1)]),
+            ],
+            pick = (l, vs, v) =>
+              select(grid, l, [["", "Επίλεξε"], ...choices(vs)], v || "");
+          f.fields = {
+            dt: select(grid, "Ημερομηνία", cols, dt),
+            hour: select(grid, "Ώρα (προαιρετική)", cols, hour),
+            price: select(grid, "Τιμή", cols, price),
+            market: pick("Αγορά", countries, m),
+            cur: pick(
+              "Νόμισμα",
+              ["EUR", "USD", "BGN", "RON", "GBP"],
+              cur === "€" ? "EUR" : cur === "$" ? "USD" : cur?.toUpperCase(),
+            ),
+            unit: pick(
+              "Ανά",
+              ["MWh", "kWh"],
+              /kwh/.test(money) ? "kWh" : /mwh/.test(money) ? "MWh" : "",
+            ),
+            zone: pick("Ζώνη ώρας", ["UTC", ...Object.values(zones)], zone),
+            step: select(grid, "Βήμα (λεπτά)", choices([15, 60]), freq),
+          };
+          f.meta = { country, currency, unit, tz };
+          grid.onchange = invalidate;
+        }
+        async function loadSheet(f) {
+          const token = ++f.token;
+          f.fields = null;
+          invalidate();
+          f.root.replaceChildren();
+          try {
+            const data = f.book ? await f.book.read(+f.sheet.value) : f.data;
+            if (token !== f.token) return;
+            f.data = data;
+            mapFile(f);
+          } catch (e) {
+            if (token === f.token) note(f.root, e.message);
+          }
+        }
+        id("batch").onchange = async () => {
+          const token = ++serial,
+            files = Array.from(id("batch").files);
+          batch = [];
+          invalidate();
+          id("maps").replaceChildren();
+          id("applyA").disabled = true;
+          if (!files.length || files.length > 10)
+            return status("Επίλεξε 1 έως 10 αρχεία.");
+          for (const file of files) {
+            const box = el("article", id("maps"));
+            el("strong", box, file.name);
+            try {
+              if (file.size > 10 * 1024 * 1024) fail("Όριο 10 MB.");
+              const buf = await file.arrayBuffer();
+              if (token !== serial) return;
+              const f = { name: file.name, token: 0 };
+              if (/\.xlsx$/i.test(file.name)) {
+                f.book = await excel(buf);
+                f.sheet = select(
+                  box,
+                  "Φύλλο",
+                  f.book.sheets.map(([n], i) => [i, n]),
+                  0,
+                );
+                f.sheet.onchange = () => loadSheet(f);
+              } else if (/\.csv$/i.test(file.name))
+                f.data = csv(strict.decode(buf));
+              else fail("Χρησιμοποίησε CSV ή XLSX.");
+              if (token !== serial) return;
+              f.root = el("div", box);
+              batch.push(f);
+              await loadSheet(f);
+            } catch (e) {
+              note(box, "Εκτός εισαγωγής · " + e.message);
+            }
+            if (token !== serial) return;
+          }
+          id("applyA").disabled = !batch.length;
+          if (!batch.length) status("Δεν διαβάστηκε αρχείο.");
+        };
+        const utc = (t) => new Date(t).toISOString().slice(0, 16);
+        const key = (p) => [p.market, p.cur, p.step, p.t].join("|");
+        function parseFile(f, source, out) {
+          const c = Object.fromEntries(
+            Object.entries(f.fields).map(([k, a]) => [k, a.value]),
+          );
+          if (
+            !c.zone ||
+            !c.market ||
+            !c.cur ||
+            !c.unit ||
+            c.dt < 0 ||
+            c.price < 0 ||
+            new Set([c.dt, c.price, c.hour]).size < 3
+          )
+            fail(
+              f.name +
+                " · Διάλεξε διαφορετικές στήλες χρόνου και τιμής, αγορά, ζώνη, νόμισμα και μονάδα.",
+            );
+          const formatter = new Intl.DateTimeFormat("sv-SE", {
+            timeZone: c.zone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            hourCycle: "h23",
+          });
+          const local = { format: (t) => formatter.format(t) };
+          const meta = f.meta,
+            first = f.data[1];
+          out.sources.push({
+            name: f.name,
+            sheet: f.sheet?.selectedOptions[0].text || "CSV",
+            config: c,
+            origin:
+              first[f.data[0].findIndex((x) => norm(x) === "source")]?.slice(
+                0,
+                300,
+              ) || "",
+          });
+          for (let i = 1; i < f.data.length; i++) {
+            const r = f.data[i];
+            try {
+              for (const j of Object.values(meta))
+                if (j >= 0 && norm(r[j]) !== norm(first[j]))
+                  fail(
+                    "Διαφορετικά μεταδεδομένα. Χώρισε τις σειρές ανά αγορά, μονάδα, νόμισμα και ζώνη.",
+                  );
+              const t = timestamp(
+                r[c.dt] || "",
+                c.hour < 0 ? null : r[c.hour] || "",
+                c.zone,
+                local,
+                +c.step,
+                f.book || null,
+              );
+              const raw = (r[c.price] || "").replace(",", ".");
+              if (
+                !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) ||
+                Math.abs(+raw) > 1e9
+              )
+                fail(
+                  "Μη έγκυρη τιμή. Γράψε π.χ. −4.25 με απλό μείον (-4.25), χωρίς τύπο.",
+                );
+              const p = {
+                market: c.market,
+                cur: c.cur,
+                step: +c.step,
+                t,
+                value: +raw * (c.unit === "kWh" ? 1000 : 1),
+                source,
+                row: i + 1,
+              };
+              const k = key(p),
+                prev = out.index.get(k);
+              if (prev)
+                fail(
+                  (prev.value === p.value ? "Διπλότυπο" : "Σύγκρουση τιμών") +
+                    " " +
+                    utc(t) +
+                    " UTC. Διατηρήθηκε η πρώτη εγγραφή από " +
+                    out.sources[prev.source].name +
+                    " #" +
+                    prev.row +
+                    ". Για αναθεώρηση δημιούργησε νέα έκδοση.",
+                );
+              out.index.set(k, p);
+            } catch (e) {
+              out.errors.push({ source, row: i + 1, message: e.message });
+            }
+          }
+        }
+        function commitSnapshot(s) {
+          snapshots.push(s);
+          const v = id("versions");
+          v.add(
+            new Option(
+              "v" + snapshots.length + " · " + s.created,
+              snapshots.length - 1,
+            ),
+          );
+          v.selectedIndex = snapshots.length - 1;
+          showVersion();
+        }
+        id("applyA").onclick = () => {
+          invalidate();
+          try {
+            const out = { sources: [], errors: [], index: new Map() };
+            batch.forEach((f, i) => {
+              if (!f.fields) fail("Έλεγξε το φύλλο " + f.name);
+              parseFile(f, i, out);
+            });
+            const { index, ...rest } = out;
+            commitSnapshot({
+              ...rest,
+              created: new Date().toISOString(),
+              points: [...index.values()].sort((a, b) => a.t - b.t),
+            });
+          } catch (e) {
+            status(e.message);
+          }
+        };
+        const current = () => snapshots[id("versions").value];
+        const series = (p) =>
+          p.market + " · " + p.cur + "/MWh · " + p.step + "′";
+        function tableA(root, headers, rows) {
+          const wrap = el("div", root);
+          wrap.className = "scroll";
+          wrap.tabIndex = 0;
+          const tbl = el("table", wrap),
+            head = el("tr", el("thead", tbl)),
+            body = el("tbody", tbl);
+          headers.forEach((h) => el("th", head, h));
+          let n = 0;
+          const btn = el("button", root, "Επόμενες 100 εγγραφές");
+          function more() {
+            for (const row of rows.slice(n, n + 100)) {
+              const tr = el("tr", body);
+              row.forEach((x) => el("td", tr, x));
+            }
+            n += 100;
+            btn.hidden = n >= rows.length;
+          }
+          btn.onclick = more;
+          more();
+        }
+        function showVersion() {
+          const s = current(),
+            root = id("quality");
+          root.replaceChildren();
+          id("archiveA").disabled = false;
+          status(
+            s.points.length +
+              " αποδεκτές · " +
+              s.errors.length +
+              " απορριφθείσες εγγραφές",
+          );
+          const last = snapshots[+id("versions").value - 1];
+          const old = new Map(last?.points.map((p) => [key(p), p.value]));
+          const changes = s.points.filter(
+            (p) => old.has(key(p)) && old.get(key(p)) !== p.value,
+          );
+          if (last) {
+            const d = fold(
+              root,
+              changes.length +
+                " αναθεωρήσεις κοινών περιόδων έναντι προηγούμενης έκδοσης",
+            );
+            tableA(
+              d,
+              ["Σειρά", "UTC", "Πριν", "Τώρα"],
+              changes.map((p) => [
+                series(p),
+                utc(p.t),
+                old.get(key(p)),
+                p.value,
+              ]),
+            );
+          }
+          s.sources.forEach((f, i) => {
+            const d = fold(
+              root,
+              f.name +
+                " / " +
+                f.sheet +
+                " · " +
+                s.points.filter((p) => p.source === i).length +
+                " δεκτές · " +
+                s.errors.filter((e) => e.source === i).length +
+                " απορρίψεις",
+            );
+            note(
+              d,
+              [f.origin, ...Object.values(f.config).slice(3)].join(" · "),
+            );
+          });
+          if (s.errors.length) {
+            const d = fold(
+              root,
+              "Έλεγχος σφαλμάτων · οι απορρίψεις εξαιρούνται από τους μέσους όρους",
+            );
+            d.open = true;
+            note(
+              d,
+              "Χρόνος εκτός βήματος ή ανύπαρκτη/διπλή ώρα; Χρησιμοποίησε UTC, π.χ. 2026-10-25T01:00Z, και έλεγξε το βήμα.",
+            );
+            tableA(
+              d,
+              ["Αρχείο", "Εγγραφή με κεφαλίδα", "Αιτία"],
+              s.errors.map((e) => [s.sources[e.source].name, e.row, e.message]),
+            );
+          }
+          id("resultsA").hidden = !s.points.length;
+          if (!s.points.length)
+            return note(
+              root,
+              "Δεν υπάρχουν αξιοποιήσιμες τιμές. Διόρθωσε τις γραμμές ή χρησιμοποίησε το πρότυπο.",
+            );
+          id("viewA").value = "Custom";
+          options("seriesA", choices([...new Set(s.points.map(series))]));
+          chooseSeries();
+        }
+        function selected() {
+          return current().points.filter(
+            (p) => series(p) === id("seriesA").value,
+          );
+        }
+        function chooseSeries() {
+          options("periodA", [
+            ["", "Όλες οι ημέρες"],
+            ...choices([...new Set(selected().map((p) => iso(p.t)))]),
+          ]);
+          report();
+        }
+        const num = (x) =>
+          x.toLocaleString("el-GR", { maximumFractionDigits: 4 });
+        function report() {
+          const s = current(),
+            day = id("periodA").value,
+            points = selected().filter((p) => !day || iso(p.t) === day);
+          const root = id("reportA");
+          root.replaceChildren();
+          const a = points[0],
+            b = points.at(-1),
+            unit = a.cur + "/MWh",
+            delta = a.step * 60000;
+          const gaps = (b.t - a.t) / delta + 1 - points.length,
+            neg = points.filter((p) => p.value < 0).length;
+          const values = points.map((p) => p.value),
+            mean = avg(values);
+          el(
+            "h2",
+            root,
+            a.market + " · " + num(mean) + " " + unit + " κατά μέσο όρο",
+          );
+          note(
+            root,
+            utc(a.t) +
+              " — " +
+              utc(b.t) +
+              " UTC · " +
+              points.length +
+              " παρατηρήσεις · " +
+              gaps +
+              " κενά · " +
+              neg +
+              " αρνητικές τιμές",
+          );
+          note(
+            root,
+            "Η τελευταία τιμή είναι " +
+              num(b.value) +
+              " " +
+              unit +
+              ", " +
+              (b.value === mean
+                ? "ίση με τον μέσο όρο."
+                : num(Math.abs(b.value - mean)) +
+                  (b.value > mean ? " πάνω" : " κάτω") +
+                  " από τον μέσο όρο της επιλογής."),
+          );
+          if (gaps)
+            note(
+              root,
+              "Λείπουν περίοδοι μεταξύ πρώτης και τελευταίας τιμής. Ο μέσος αφορά μόνο τις διαθέσιμες τιμές. Έλεγξε τα κενά πριν συγκρίνεις ημέρες.",
+            ).className = "warn";
+          const d = fold(root, "Μεθοδολογία και έλεγχος κάλυψης");
+          note(
+            d,
+            "Άθροισμα " +
+              num(sum(values)) +
+              " ÷ " +
+              values.length +
+              " = " +
+              num(mean) +
+              " " +
+              unit +
+              ". Κάθε τιμή ανά kWh πολλαπλασιάζεται επί 1.000. Τα αρνητικά επίπεδα μειώνουν τον μέσο και διατηρούνται. Κενά μετράμε σε UTC εντός των ορίων της σειράς. Η τοπική ημέρα μπορεί να έχει 23 ή 25 ώρες. Δεν γνωρίζουμε πότε δημοσιεύτηκαν οι τιμές.",
+          );
+          if (gaps)
+            tableA(
+              d,
+              ["Μετά από UTC", "Περίοδοι που λείπουν"],
+              points.flatMap((p, i) =>
+                i && p.t - points[i - 1].t > delta
+                  ? [
+                      [
+                        utc(points[i - 1].t),
+                        (p.t - points[i - 1].t) / delta - 1,
+                      ],
+                    ]
+                  : [],
+              ),
+            );
+          const low = values.reduce((x, y) => Math.min(x, y)),
+            high = values.reduce((x, y) => Math.max(x, y));
+          note(
+            root,
+            "Τιμές DAM · " +
+              unit +
+              " · ελάχιστη " +
+              num(low) +
+              " / μέγιστη " +
+              num(high) +
+              " · χρόνος UTC →",
+          );
+          const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          );
+          root.append(svg);
+          svg.setAttribute("viewBox", "0 0 900 142");
+          svg.setAttribute(
+            "aria-label",
+            "Τιμές DAM ανά περίοδο UTC · αναλυτικός πίνακας παρακάτω",
+          );
+          const path = document.createElementNS(svg.namespaceURI, "path");
+          svg.append(path);
+          path.setAttribute(
+            "d",
+            points
+              .map(
+                (p, i) =>
+                  (i && p.t - points[i - 1].t === delta ? "L" : "M") +
+                  (3 + (894 * (p.t - a.t)) / (b.t - a.t || 1)).toFixed(2) +
+                  " " +
+                  (137 - (132 * (p.value - low)) / (high - low || 1)).toFixed(
+                    2,
+                  ) +
+                  "h0.1",
+              )
+              .join(""),
+          );
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "#59e2c6");
+          path.setAttribute("stroke-width", "2");
+          path.setAttribute("stroke-linecap", "round");
+          tableA(
+            fold(root, "Τιμές και πηγές"),
+            ["UTC", unit, "Αρχείο / φύλλο", "Γραμμή"],
+            points.map((p) => [
+              utc(p.t),
+              p.value,
+              s.sources[p.source].name + " / " + s.sources[p.source].sheet,
+              p.row,
+            ]),
+          );
+          el("h2", root, "Συγκρίσεις · POSEIDON");
+          const refs = [];
+          for (const k of new Set(s.points.map(series))) {
+            if (k === series(a)) continue;
+            const other = s.points.filter((p) => series(p) === k);
+            if (other[0].cur !== a.cur || other[0].step !== a.step) {
+              note(
+                root,
+                k +
+                  " · ασύμβατο νόμισμα ή βήμα. Δεν γίνεται μετατροπή ή παρεμβολή.",
+              );
+              continue;
+            }
+            const lookup = new Map(other.map((p) => [p.t, p.value]));
+            refs.push([k + " · Custom", (p) => lookup.get(p.t)]);
+          }
+          if (id("viewA").value === "Hybrid") {
+            if (a.step !== 60 || a.cur !== "EUR")
+              note(
+                root,
+                "Το Demo απαιτεί ωριαίες τιμές EUR/MWh. Η σύγκριση αποκλείστηκε.",
+              );
+            else
+              for (const country of countries)
+                refs.push([
+                  country + " · Demo · EUR/MWh",
+                  (p) => all[(p.t - Date.parse(all[0].date)) / H]?.[country],
+                ]);
+          }
+          if (!refs.length)
+            note(
+              root,
+              "Δεν υπάρχει δεύτερη συμβατή σειρά. Πρόσθεσε άλλη αγορά με ίδιο νόμισμα και βήμα ή επίλεξε Hybrid για ρητή σύγκριση με το Demo.",
+            );
+          for (const [name, get] of refs) {
+            const matched = points.filter((p) => Number.isFinite(get(p)));
+            if (!matched.length) {
+              note(root, name + " · χωρίς κοινές περιόδους UTC.");
+              continue;
+            }
+            const diff = matched.map((p) => p.value - get(p));
+            const info = fold(
+              root,
+              name +
+                " · " +
+                matched.length +
+                "/" +
+                points.length +
+                " κοινές περίοδοι · μέση διαφορά " +
+                num(avg(diff)) +
+                " " +
+                unit,
+            );
+            note(
+              info,
+              "Τιμή επιλεγμένης αγοράς μείον τιμή αναφοράς την ίδια στιγμή UTC. Θετική διαφορά σημαίνει ακριβότερη επιλεγμένη αγορά. Καμία συμπλήρωση κενών.",
+            );
+            tableA(
+              info,
+              ["UTC", a.market, name, "Διαφορά"],
+              matched.map((p, i) => [utc(p.t), p.value, get(p), num(diff[i])]),
+            );
+          }
+          note(
+            root,
+            "JANUS και CHRONOS αναλύουν τις παρατηρήσεις. Για AEOLUS χρειάζονται καιρικά δεδομένα και παραγωγή. Η εκπαίδευση PROMETHEUS με δικές σου τιμές προβλέπεται στη Φάση Β. Προβλέψεις, κίνδυνος, μπαταρία και συναλλαγές της επίδειξης παραμένουν στο Demo.",
+          );
+        }
+        id("versions").onchange = showVersion;
+        id("seriesA").onchange = chooseSeries;
+        id("periodA").onchange = id("viewA").onchange = report;
+        id("archiveA").onclick = () =>
+          download(
+            "chronos-v" + (id("versions").selectedIndex + 1) + ".json",
+            JSON.stringify(current()),
+          );
+        id("restoreA").onchange = async () => {
+          const file = id("restoreA").files[0];
+          if (!file) return;
+          const token = ++serial;
+          try {
+            if (file.size > 100000000) fail("Όριο 100 MB.");
+            const s = JSON.parse(await file.text());
+            if (token !== serial) return;
+            const seen = new Set();
+            if (
+              !Number.isFinite(Date.parse(s.created)) ||
+              !Array.isArray(s.sources) ||
+              !Array.isArray(s.errors) ||
+              !Array.isArray(s.points) ||
+              s.sources.some((f) => !f.config || typeof f.name !== "string") ||
+              s.errors.some(
+                (e) => !Number.isInteger(e.source) || !s.sources[e.source],
+              ) ||
+              s.points.some((p) => {
+                if (
+                  !countries.includes(p.market) ||
+                  !["EUR", "RON", "BGN", "USD", "GBP"].includes(p.cur) ||
+                  ![15, 60].includes(p.step) ||
+                  !Number.isSafeInteger(p.t) ||
+                  Math.abs(p.t) > 9e12 ||
+                  p.t % (p.step * 60000) ||
+                  !Number.isFinite(p.value) ||
+                  Math.abs(p.value) > 1e12 ||
+                  !Number.isInteger(p.source) ||
+                  !s.sources[p.source] ||
+                  seen.has(key(p))
+                )
+                  return true;
+                seen.add(key(p));
+                return false;
+              })
+            )
+              fail("Μη έγκυρη έκδοση.");
+            s.points.sort((a, b) => a.t - b.t);
+            commitSnapshot(s);
+          } catch (e) {
+            status("Αδυναμία ανάκτησης · " + e.message);
+          }
+          id("restoreA").value = "";
+        };
+        id("clearA").onclick = () => {
+          serial++;
+          snapshots = [];
+          batch = [];
+          for (const k of ["maps", "versions", "reportA", "seriesA", "periodA"])
+            id(k).replaceChildren();
+          id("batch").value = id("restoreA").value = "";
+          id("applyA").disabled = true;
+          invalidate();
+          status("");
+        };
+      }
+
       function parse() {
         const col = id("when").value,
           price = id("price").value,
@@ -1705,6 +2563,8 @@
           id(k).replaceChildren();
       }
       function display(on) {
+        id("phase").hidden = true;
+        id("phaseBtn").classList.remove("active");
         id("janus").hidden = !on;
         id("replay").hidden = on;
         id("demoMode").classList.toggle("active", !on);
