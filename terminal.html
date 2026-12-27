@@ -44,7 +44,9 @@
       color: #59e2c6;
     }
     nav {
-      margin: 22px 0;
+      display: grid;
+      grid-template-columns: repeat(6,minmax(0,1fr));
+      margin: 20px 0 8px;
       border-bottom: 1px solid #293849;
       gap: 4px;
     }
@@ -170,12 +172,21 @@
         font-size: 12px;
       }
     }
+    nav button b {display:block; font-size:12px; letter-spacing:.06em; color:#59e2c6}
+    nav button.active {box-shadow:inset 0 -2px #59e2c6}
+    #shortcuts {display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+    #shortcuts button {font-size:12px;padding:5px 9px;color:#c5d6e5}
+    #shortcuts b {color:#b4c2ff;font-size:11px}
+    article,.tile,details {scroll-margin-top:16px}
+    @media(max-width:850px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:420px){nav button{padding:7px 1px}nav button b{font-size:10px;letter-spacing:0}#shortcuts button{padding:4px 6px}}
   </style>
   <header>
     <b class="brand"><span>Λ</span> OLYMPUS <small>2.0</small></b
     ><span id="stamp">HISTORICAL REPLAY</span>
   </header>
-  <nav></nav>
+  <nav aria-label="Market modules"></nav>
+  <div id="shortcuts" role="group" aria-label="Module shortcuts"></div>
   <div class="tools">
     <button id="prev" aria-label="Previous day">←</button
     ><input id="day" type="date" aria-label="UTC delivery date" /><button
@@ -426,7 +437,10 @@
           );
       $("nav")
         .querySelectorAll("button")
-        .forEach((b, i) => (b.className = i === tab ? "active" : ""));
+        .forEach((b, i) => {
+          b.classList.toggle("active", i === tab);
+          b.setAttribute("aria-pressed", String(i === tab));
+        });
       $("#prev").disabled = date.value === date.min;
       $("#next").disabled = date.value === date.max;
       let body = "";
@@ -660,10 +674,11 @@
             "</code></p>",
         )
         .join("");
+      const modules = ["HELIOS", "POSEIDON", "AEOLUS", "PROMETHEUS", "TITAN", "AEGIS"];
       ["Overview", "Europe", "Renewables", "Models", "Storage", "Risk"].forEach(
         (name, i) => {
           let b = document.createElement("button");
-          b.textContent = name;
+          b.innerHTML = "<b>" + modules[i] + "</b>" + name;
           b.onclick = () => {
             tab = i;
             render();
@@ -671,6 +686,31 @@
           $("nav").append(b);
         },
       );
+      for (const [module, label, page] of [
+        ["ZEUS", "Brief", 0], ["ORACLE", "Alerts", 0],
+        ["ATHENA", "SHAP", 3], ["HERMES", "Settlement", 4],
+        ["CHRONOS", "Sources", null],
+      ]) {
+        const button = document.createElement("button");
+        button.innerHTML = "<b>" + module + "</b> · " + label;
+        button.onclick = () => {
+          let target = $("footer details");
+          if (page === null) target.open = true;
+          else {
+            tab = page;
+            render();
+            target = [...main.querySelectorAll("article,.tile")].find(
+              el => el.textContent.trim().startsWith(module)
+            );
+          }
+          target.tabIndex = -1;
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:"start"});
+          if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            target.animate([{backgroundColor:"#245154"},{backgroundColor:"transparent"}],650);
+        };
+        $("#shortcuts").append(button);
+      }
       date.onchange = () => {
         if (!date.value || !date.validity.valid) date.value = date.max;
         render();
