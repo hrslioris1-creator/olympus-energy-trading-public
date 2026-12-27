@@ -1,4 +1,4 @@
-# OLYMPUS 2.0 • European power markets
+# OLYMPUS 2.1 • European power markets
 
 [Open HELIOS →](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/) · [Greek guide](START-GR.md) · [Data & attribution](docs/DATA-POLICY.md) · [Methods](docs/ARCHITECTURE.md) · [Original synthetic lab](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/synthetic.html)
 
@@ -6,10 +6,21 @@
 
 **Can an hourly Greek price model outperform last week's price, and how sensitive is a battery schedule to forecast errors?** Explore historical European day-ahead prices, Greek electricity flows, weather and generation. All forecasts are retrospective estimates. All trades are simulations.
 
-## The eleven OLYMPUS modules
+## JANUS · Import Excel or CSV
+
+Choose **JANUS → Import Excel / CSV** and try the downloadable example. Replace its illustrative prices with one market's hourly prices. Select the worksheet, verify the detected columns, choose the time zone and click **Validate & analyse**.
+
+- **Custom** displays only your observations, including negative prices, gaps and daily curves.
+- **Hybrid** pairs each price with the original Greek, Bulgarian, Italian and Romanian benchmarks at the same UTC hour. Mean spread is imported minus benchmark. Pearson correlation requires at least two matched observations and nonconstant values. The reported counts can differ by country.
+- **Demo** reopens the unchanged historical replay. Imports do not retrain models or change the battery and paper ledger. **Reset to demo** clears local input. Export the selected period before reloading or closing the page.
+
+Use a rectangular UTF-8 CSV (comma, semicolon or tab) or plain XLSX with headers in row 1, up to 10 MB, 50,000 records, 256 columns and 24 MB per uncompressed worksheet. Supply timestamps as ISO, DD/MM/YYYY HH:00 or Excel date values, optionally with a separate 0–23 hour column. Use numeric €/MWh without thousands separators. Paste formulas as values. Use explicit offsets for repeated daylight-saving hours. For quarter-hour data, prepare a separate hourly series before import.
+
+## The twelve OLYMPUS modules
 
 | Module | What you can explore |
 |---|---|
+| **JANUS** | Validate local XLSX and CSV prices, choose a period and export aligned European market comparisons. |
 | **HELIOS** | Navigate hourly market history, choose a UTC delivery day and export its data. |
 | **CHRONOS** | Inspect source links, file hashes, delivery coverage and [daily refresh runs](https://github.com/hrslioris1-creator/olympus-energy-trading-public/actions/workflows/refresh.yml). |
 | **AEOLUS** | Compare weather across Attica, Evia, Thessaly, Macedonia, Peloponnese and Thrace and evaluate Greek solar and onshore wind output. |

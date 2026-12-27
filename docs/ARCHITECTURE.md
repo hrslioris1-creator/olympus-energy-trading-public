@@ -19,3 +19,7 @@ ZEUS evaluates TITAN's fixed schedule against each of four price paths at €2 p
 HERMES price swaps are separate from the battery. Delivery covers [first hour, end hour) UTC. Net cash flow is signed energy times mean price minus signed energy times strike, less fees on absolute energy. A missing hour leaves the entire position unpriced. Net and gross exposure include unpriced entries. Positions are local to the browser and revalue on each snapshot. A 100 MW per-entry and 10,000 MWh aggregate cap are illustrative. No broker connection, user account, margining or real orders.
 
 CHRONOS retries source downloads, validates latest-day coverage and records hashes. The scheduled build targets 09:37 UTC with three days of lag. Push checks run the same ingestion, analysis, tests and packaging without replacing the branch-based Pages deployment. Scheduled and manual runs additionally deploy after validation.
+
+## JANUS browser checks
+
+Run `python -m pip install playwright` then `python -m playwright install chromium` and `python scripts/check_janus.py` from the repository root. Set CHROMIUM to an existing Chrome executable to use that browser instead. The test generates a temporary workbook and CSV inputs on the local machine. It exercises time alignment, daylight saving transitions, gaps, negative prices, duplicate rejection, demo restoration, comparison and CSV export at two screen widths.

@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>OLYMPUS 2.0 • European power</title>
+  /><title>OLYMPUS 2.1 • European power</title>
   <style>
     * {
       box-sizing: border-box;
@@ -224,29 +224,145 @@
         padding: 4px 6px;
       }
     }
+    [hidden] {
+      display: none !important;
+    }
+    #modes {
+      margin: 16px 0;
+    }
+    #janus input,
+    #janus select,
+    #janus label {
+      max-width: 100%;
+      min-width: 0;
+    }
+    #janus select {
+      max-width: min(100%, 290px);
+    }
+    #janus .row {
+      align-items: flex-end;
+      margin: 12px 0;
+    }
+    #janus .row label {
+      display: block;
+    }
+    #janus p {
+      overflow-wrap: anywhere;
+    }
+    #janus .tile {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    #janus #message {
+      color: #ffcb86;
+    }
+    #janus h1 small {
+      font-size: 17px;
+    }
+    #janus input[type="file"] {
+      width: 100%;
+    }
   </style>
   <header>
-    <b class="brand"><span>Λ</span> OLYMPUS <small>2.0</small></b
+    <b class="brand"><span>Λ</span> OLYMPUS <small>2.1</small></b
     ><span id="stamp">HISTORICAL REPLAY</span>
   </header>
-  <nav aria-label="Market modules"></nav>
-  <div id="shortcuts" role="group" aria-label="Module shortcuts"></div>
-  <div class="tools">
-    <button id="prev" aria-label="Previous day">←</button
-    ><input id="day" type="date" aria-label="UTC delivery date" /><button
-      id="next"
-      aria-label="Next day"
-    >
-      →</button
-    ><small>UTC · 1 hour</small><button id="csv">Export day ↓</button>
+  <div id="modes" class="row">
+    <button id="demoMode" class="active">Demo · European history</button
+    ><button id="launch">JANUS · Import Excel / CSV</button>
   </div>
-  <div class="tools" style="margin-top: 8px">
-    <button id="first">First day</button
-    ><button id="testStart">Model start</button
-    ><button id="latest">Latest</button
-    ><small id="period" aria-live="polite"></small>
+  <div id="janus" hidden>
+    <h1>JANUS <small> / Data integration</small></h1>
+    <article>
+      <div class="row">
+        <label
+          >Hourly prices · €/MWh<br /><input
+            id="inputFile"
+            type="file"
+            accept=".xlsx,.csv"
+        /></label>
+        <button id="sample">CSV template ↓</button
+        ><button id="resetFile">Reset to demo</button>
+      </div>
+      <p>
+        Processed in this tab only. Use a table with headers in row 1 and one
+        price per hour. CSV (UTF-8) or XLSX up to 10 MB. Close or reset to
+        clear. The demo and saved paper positions stay unchanged.
+      </p>
+      <div id="mapping" hidden>
+        <div class="row">
+          <label id="sheetLabel"
+            >Worksheet<br /><select id="sheet"></select
+          ></label>
+          <label>Timestamp / date<br /><select id="when"></select></label>
+          <label>Separate hour (0–23)<br /><select id="clock"></select></label>
+          <label>Price · €/MWh<br /><select id="price"></select></label>
+          <label
+            >Time zone if unspecified<br /><select id="zone">
+              <option>UTC</option>
+              <option>Europe/Athens</option>
+              <option>Europe/Rome</option>
+              <option>Europe/Sofia</option>
+              <option>Europe/Bucharest</option>
+            </select></label
+          >
+          <label>My market<br /><select id="market"></select></label>
+        </div>
+        <p id="preview"></p>
+        <div class="row">
+          <label
+            >Analysis<br /><select id="mode">
+              <option value="hybrid">
+                Hybrid · include European benchmarks
+              </option>
+              <option value="custom">Custom · my data only</option>
+            </select></label
+          ><button class="active" id="analyse">Validate & analyse</button>
+        </div>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+    </article>
+    <div id="analysis" hidden>
+      <div class="row">
+        <label>From UTC<br /><input id="from" type="date" /></label
+        ><label>Through UTC<br /><input id="to" type="date" /></label
+        ><button id="periodAll">All dates</button
+        ><button id="exportRange">Export period ↓</button>
+      </div>
+      <div id="metrics"></div>
+      <div class="row">
+        <label>Inspect UTC day<br /><select id="inspect"></select></label
+        ><label id="refLabel"
+          >Compare with<br /><select id="ref"></select
+        ></label>
+      </div>
+      <div id="detail"></div>
+      <p>
+        JANUS analyses imported prices separately. Forecasts, battery results
+        and paper settlements in Demo use the original snapshot.
+      </p>
+    </div>
   </div>
-  <main>Opening the research snapshot…</main>
+  <div id="replay">
+    <nav aria-label="Market modules"></nav>
+    <div id="shortcuts" role="group" aria-label="Module shortcuts"></div>
+    <div class="tools">
+      <button id="prev" aria-label="Previous day">←</button
+      ><input id="day" type="date" aria-label="UTC delivery date" /><button
+        id="next"
+        aria-label="Next day"
+      >
+        →</button
+      ><small>UTC · 1 hour</small><button id="csv">Export day ↓</button>
+    </div>
+    <div class="tools" style="margin-top: 8px">
+      <button id="first">First day</button
+      ><button id="testStart">Model start</button
+      ><button id="latest">Latest</button
+      ><small id="period" aria-live="polite"></small>
+    </div>
+    <main>Opening the research snapshot…</main>
+  </div>
   <footer>
     Independent research · Historical forecasts and simulated outcomes · No live
     orders<br />
@@ -313,7 +429,7 @@
       charts,
       fee = 2;
     function graph(title, data, keys) {
-      const id = "g" + charts.length;
+      const id = ($("#janus").hidden ? "g" : "jg") + charts.length;
       charts.push([id, data, keys]);
       return box(
         title,
@@ -369,6 +485,19 @@
       keys.forEach((k, j) => {
         let p = "";
         data.forEach((r, i) => {
+          if (
+            valid(r[k]) &&
+            !valid(data[i - 1]?.[k]) &&
+            !valid(data[i + 1]?.[k])
+          )
+            s +=
+              '<circle cx="' +
+              x(i) +
+              '" cy="' +
+              y(r[k]) +
+              '" r="3" fill="' +
+              palette[j] +
+              '"/>';
           if (valid(r[k]))
             p +=
               (i && valid(data[i - 1][k]) ? "L" : "M") + x(i) + " " + y(r[k]);
@@ -1081,6 +1210,652 @@
         };
       charts.forEach(draw);
     }
+    function initJanus() {
+      const id = (k) => document.getElementById(k),
+        H = 3600000,
+        fail = (m) => {
+          throw Error(m);
+        },
+        strict = new TextDecoder("utf-8", { fatal: true });
+      let rows = [],
+        workbook = null,
+        points = [],
+        selection = [],
+        version = 0,
+        originalStamp = id("stamp").textContent;
+      const options = (key, items) => {
+        const s = id(key);
+        s.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
+      };
+      options(
+        "market",
+        countries.map((k) => [k, k]),
+      );
+      function csv(text) {
+        const first = text.split(/[\r\n]/)[0].replace(/"([^"]|"")*"/g, "");
+        const sep = [",", ";", "\t"].sort(
+          (a, b) => first.split(b).length - first.split(a).length,
+        )[0];
+        let out = [],
+          row = [],
+          field = "",
+          quoted = false;
+        for (let i = 0; i <= text.length; i++) {
+          const c = text[i] ?? "\n";
+          if (c === '"') {
+            if (quoted && text[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else quoted = !quoted;
+          } else if (!quoted && (c === sep || c === "\n" || c === "\r")) {
+            row.push(field.trim());
+            field = "";
+            if (row.length > 256) fail("Too many columns.");
+            if (c !== sep) {
+              if (row.some(Boolean)) out.push(row);
+              row = [];
+              if (c === "\r" && text[i + 1] === "\n") i++;
+            }
+            if (out.length > 50001) fail("Limit: 50,000 records.");
+          } else field += c;
+        }
+        if (quoted) fail("Unclosed quotation in CSV.");
+        if (out.some((r) => r.length !== out[0].length))
+          fail("Inconsistent CSV columns. Use semicolons with decimal commas.");
+        return out;
+      }
+      async function excel(buffer) {
+        const view = new DataView(buffer),
+          u = (i) => view.getUint16(i, true),
+          n = (i) => view.getUint32(i, true),
+          files = new Map();
+        let p = buffer.byteLength - 22;
+        while (p >= 0 && n(p) !== 0x06054b50) p--;
+        if (p < 0 || u(p + 10) > 2000) fail("Invalid or encrypted workbook.");
+        const count = u(p + 10);
+        p = n(p + 16);
+        for (let i = 0; i < count; i++) {
+          if (n(p) !== 0x02014b50) fail("Invalid ZIP directory.");
+          const name = strict.decode(buffer.slice(p + 46, p + 46 + u(p + 28)));
+          files.set(name, [u(p + 10), n(p + 20), n(p + 24), n(p + 42)]);
+          p += 46 + u(p + 28) + u(p + 30) + u(p + 32);
+        }
+        const nodes = (root, key) =>
+          Array.from(root.getElementsByTagNameNS("*", key));
+        async function xml(path) {
+          if (!files.has(path)) fail("Missing workbook data.");
+          const [method, len, size, j] = files.get(path),
+            start = j + 30 + u(j + 26) + u(j + 28);
+          if (size > 24e6 || ![0, 8].includes(method))
+            fail("Unsupported or oversized sheet. Export a smaller CSV.");
+          let bytes = new Uint8Array(buffer, start, len);
+          if (method === 8) {
+            const reader = new Blob([bytes])
+              .stream()
+              .pipeThrough(new DecompressionStream("deflate-raw"))
+              .getReader();
+            bytes = new Uint8Array(size);
+            let offset = 0;
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (offset + value.length > size) {
+                await reader.cancel();
+                fail("Invalid sheet size.");
+              }
+              bytes.set(value, offset);
+              offset += value.length;
+            }
+            if (offset !== size) fail("Incomplete workbook.");
+          }
+          const source = strict.decode(bytes);
+          if (/<!DOCTYPE|<!ENTITY/i.test(source)) fail("Unsupported XML.");
+          const doc = new DOMParser().parseFromString(
+            source,
+            "application/xml",
+          );
+          if (doc.querySelector("parsererror")) fail("Unreadable worksheet.");
+          return doc;
+        }
+        const book = await xml("xl/workbook.xml"),
+          links = nodes(
+            await xml("xl/_rels/workbook.xml.rels"),
+            "Relationship",
+          );
+        const sheets = nodes(book, "sheet")
+          .map((s) => {
+            const t =
+              links
+                .find((r) => r.getAttribute("Id") === s.getAttribute("r:id"))
+                ?.getAttribute("Target") || "";
+            return [
+              s.getAttribute("name"),
+              t.startsWith("/") ? t.slice(1) : "xl/" + t,
+            ];
+          })
+          .filter((s) => s[1].startsWith("xl/worksheets/"));
+        if (!sheets.length) fail("No worksheets found.");
+        const shared = files.has("xl/sharedStrings.xml")
+          ? nodes(await xml("xl/sharedStrings.xml"), "si").map(
+              (s) => s.textContent,
+            )
+          : [];
+        return {
+          sheets,
+          epoch: /^(1|true)$/.test(
+            nodes(book, "workbookPr")[0]?.getAttribute("date1904"),
+          )
+            ? 24107
+            : 25569,
+          async read(index) {
+            const doc = await xml(sheets[index][1]),
+              data = [];
+            if (nodes(doc, "row").length > 50001)
+              fail("Limit: 50,000 records.");
+            for (const row of nodes(doc, "row")) {
+              const values = [];
+              for (const cell of nodes(row, "c")) {
+                const letters = cell.getAttribute("r")?.match(/^[A-Z]+/)?.[0];
+                if (!letters) fail("Missing Excel cell address.");
+                const col =
+                  Array.from(letters).reduce(
+                    (a, c) => 26 * a + c.charCodeAt(0) - 64,
+                    0,
+                  ) - 1;
+                if (col > 255) fail("Limit: 256 worksheet columns.");
+                const t = cell.getAttribute("t"),
+                  v = nodes(cell, "v")[0]?.textContent ?? "";
+                values[col] = String(
+                  nodes(cell, "f").length
+                    ? "#FORMULA"
+                    : t === "s"
+                      ? (shared[+v] ?? "")
+                      : t === "inlineStr"
+                        ? (nodes(cell, "is")[0]?.textContent ?? "")
+                        : v,
+                ).trim();
+              }
+              if (values.some(Boolean)) data.push(values);
+            }
+            return data;
+          },
+        };
+      }
+      function header(data) {
+        if (data.length < 2)
+          fail("Expected column headers followed by hourly prices.");
+        rows = data;
+        const names = Array.from(data[0], (x) => x || ""),
+          norm = (s) =>
+            s
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .toLowerCase()
+              .trim();
+        const fields = names.map((s, i) => [i, s || "Column " + (i + 1)]);
+        for (const key of ["when", "clock", "price"])
+          options(
+            key,
+            key === "clock" ? [["", "Included in date"], ...fields] : fields,
+          );
+        const detect = (pattern) =>
+          names.findIndex((s) => pattern.test(norm(s)));
+        let time = detect(/utc|timestamp|datetime|date.time|ημερομηνια.*ωρα/);
+        if (time < 0) time = detect(/date|ημερομηνια|χρονος/);
+        const hour = detect(/^(hour|time|ωρα|hour beginning)$/),
+          market = detect(/^mcp|price|τιμη|ευρω|eur.*mwh|€/),
+          country = detect(/^(greece|italy|bulgaria|romania)$/);
+        id("when").value = String(Math.max(time, 0));
+        id("price").value = String(market >= 0 ? market : country);
+        id("clock").value = hour >= 0 && hour !== time ? String(hour) : "";
+        if (/utc/i.test(names[+id("when").value])) id("zone").value = "UTC";
+        id("preview").textContent =
+          data.length -
+          1 +
+          " records · First row: " +
+          data[1].join(" | ").slice(0, 200);
+        id("mapping").hidden = false;
+      }
+      function timestamp(raw, extra, zone, local) {
+        let t,
+          offset = "";
+        if (/^\d{5}(\.\d+)?$/.test(raw))
+          t =
+            Math.round((+raw - (workbook?.epoch ?? 25569)) * 24 * 3600) * 1000;
+        else {
+          const m = raw.match(
+            /^(\d{1,4})[-/.](\d{1,2})[-/.](\d{1,4})(?:[T ](\d{1,2}):(\d\d)(?::(\d\d)(?:\.0+)?)?)?(Z|[+-]\d\d:?\d\d)?$/i,
+          );
+          if (!m) fail("Use YYYY-MM-DD HH:00 or DD/MM/YYYY HH:00.");
+          const [yr, day] = m[1].length === 4 ? [+m[1], +m[3]] : [+m[3], +m[1]];
+          const mo = +m[2],
+            hr = +(m[4] || 0);
+          offset = m[7] || "";
+          t = Date.UTC(yr, mo - 1, day, hr);
+          const d = new Date(t);
+          if (
+            yr < 1900 ||
+            yr > 2100 ||
+            hr > 23 ||
+            d.getUTCMonth() !== mo - 1 ||
+            d.getUTCDate() !== day ||
+            +m[5] > 0 ||
+            +m[6] > 0
+          )
+            fail("Invalid date or non-hourly time.");
+        }
+        if (extra !== null) {
+          if (
+            workbook &&
+            /^0[.]\d+$/.test(extra) &&
+            Math.abs(+extra * 24 - Math.round(+extra * 24)) < 1e-7
+          )
+            extra = String(Math.round(+extra * 24));
+          if (
+            t % 86400000 ||
+            !/^\d{1,2}(?::00(?::00)?)?$/.test(extra) ||
+            parseInt(extra) > 23
+          )
+            fail("Use dates with separate hours 0–23.");
+          t += parseInt(extra) * H;
+        }
+        if (t % H !== 0) fail("Only whole hours are accepted.");
+        if (offset) {
+          if (offset.toUpperCase() === "Z") return t;
+          const digits = offset.slice(1).replace(":", "");
+          if (+digits.slice(0, 2) > 14 || +digits.slice(2) !== 0)
+            fail("Use a whole-hour UTC offset.");
+          return (
+            t - (offset[0] === "-" ? -1 : 1) * Number(digits.slice(0, 2)) * H
+          );
+        }
+        if (zone === "UTC") return t;
+        const matches = [0, 1, 2, 3, 4]
+          .map((h) => t - h * H)
+          .filter(
+            (x) =>
+              local.format(x) ===
+              iso(t) + " " + String(new Date(t).getUTCHours()).padStart(2, "0"),
+          );
+        if (matches.length !== 1)
+          fail(
+            "Ambiguous or missing local hour. Supply UTC or an explicit offset.",
+          );
+        return matches[0];
+      }
+      function parse() {
+        const col = id("when").value,
+          price = id("price").value,
+          clock = id("clock").value,
+          zone = id("zone").value;
+        if (!col || !price || col === price || clock === price || clock === col)
+          fail("Select distinct timestamp, price and optional hour columns.");
+        const fmtLocal = new Intl.DateTimeFormat("sv-SE", {
+          timeZone: zone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          hourCycle: "h23",
+        });
+        const local = {
+          format: (t) => {
+            const p = Object.fromEntries(
+              fmtLocal.formatToParts(t).map((x) => [x.type, x.value]),
+            );
+            return p.year + "-" + p.month + "-" + p.day + " " + p.hour;
+          },
+        };
+        const seen = new Set(),
+          out = [],
+          errors = [];
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i];
+          try {
+            const t = timestamp(
+              row[col] || "",
+              clock === "" ? null : row[clock] || "",
+              zone,
+              local,
+            );
+            const raw = (row[price] || "").replace(",", ".");
+            if (
+              !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw) ||
+              !Number.isFinite(+raw) ||
+              Math.abs(+raw) > 1e9
+            )
+              fail("Missing or invalid price. Use plain numbers, no formulas.");
+            if (seen.has(t))
+              fail("Duplicate UTC hour " + new Date(t).toISOString());
+            seen.add(t);
+            const ref = all[(t - Date.parse(all[0].date)) / H];
+            out.push({
+              t,
+              day: iso(t),
+              value: +raw,
+              ref: id("mode").value === "hybrid" ? ref : null,
+            });
+          } catch (e) {
+            if (errors.length < 4)
+              errors.push("Record " + i + " · " + e.message);
+          }
+        }
+        if (errors.length) fail(errors.join(" / "));
+        return out.sort((a, b) => a.t - b.t);
+      }
+      function download(name, data) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([data], { type: "text/csv;charset=utf-8" }),
+        );
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      const hybrid = () => id("mode").value === "hybrid",
+        mine = () => id("market").value;
+      function compare(key) {
+        const matched = selection.filter((p) => valid(p.ref?.[key]));
+        if (!matched.length) return [key, 0, "—", "—", "—"];
+        const x = matched.map((p) => p.value),
+          y = matched.map((p) => p.ref[key]),
+          a = avg(x),
+          b = avg(y);
+        const dx = x.map((v) => v - a),
+          dy = y.map((v) => v - b),
+          den = Math.sqrt(
+            sum(dx.map((v) => v * v)) * sum(dy.map((v) => v * v)),
+          );
+        const corr =
+          den &&
+          x.length > 1 &&
+          x.some((v) => v !== x[0]) &&
+          y.some((v) => v !== y[0])
+            ? sum(dx.map((v, i) => v * dy[i])) / den
+            : NaN;
+        return [
+          key + (key === mine() ? " · original" : ""),
+          matched.length,
+          fmt(b),
+          fmt(a - b),
+          fmt(corr, 3),
+        ];
+      }
+      function detail() {
+        charts = [];
+        const group = selection.filter((p) => p.day === id("inspect").value);
+        if (!group.length) {
+          id("detail").replaceChildren();
+          return;
+        }
+        const key = id("ref").value,
+          data = range(24).map(() => ({}));
+        for (const p of group) {
+          const b = p.ref?.[key];
+          data[new Date(p.t).getUTCHours()] = {
+            Imported: p.value,
+            [key]: b,
+            spread: valid(b) ? p.value - b : null,
+            flow: p.ref?.["flow sum"],
+          };
+        }
+        const keys = hybrid() ? ["Imported", key] : ["Imported"];
+        id("detail").innerHTML =
+          graph("HELIOS / " + mine() + " · €/MWh · UTC", data, keys) +
+          box(
+            "Hourly observations · " + group[0].day,
+            table(
+              [
+                "UTC",
+                "Imported",
+                ...(hybrid() ? [key, "Spread", "GR net imports GW"] : []),
+              ],
+              data.map((r, i) => [
+                i + ":00",
+                fmt(r.Imported),
+                ...(hybrid()
+                  ? [fmt(r[key]), fmt(r.spread), fmt(r.flow, 3)]
+                  : []),
+              ]),
+            ),
+          );
+        charts.forEach(draw);
+      }
+      function update() {
+        charts = [];
+        const first = id("from").value,
+          last = id("to").value;
+        selection = points.filter((p) => p.day >= first && p.day <= last);
+        id("exportRange").disabled = !selection.length;
+        id("inspect").disabled = !selection.length;
+        id("refLabel").hidden = !hybrid();
+        const dates = [...new Set(selection.map((p) => p.day))];
+        options(
+          "inspect",
+          dates.map((d) => [d, d]),
+        );
+        if (!dates.length) {
+          id("metrics").textContent =
+            "No observations in this period. Check both dates.";
+          detail();
+          return;
+        }
+        const values = selection.map((p) => p.value),
+          gaps =
+            (selection.at(-1).t - selection[0].t) / H + 1 - selection.length;
+        let content = cards([
+          ["Imported · " + mine(), values.length, "hourly prices"],
+          [
+            "Mean €/MWh",
+            fmt(avg(values)),
+            values.filter((v) => v < 0).length + " negative hours",
+          ],
+          ["Minimum", fmt(Math.min(...values)), "€/MWh"],
+          ["Maximum", fmt(Math.max(...values)), "€/MWh"],
+        ]);
+        content +=
+          "<p>" +
+          gaps +
+          " missing hours between first and last observation · no interpolation.</p>";
+        if (hybrid()) {
+          const matches = countries.map(compare);
+          content += box(
+            "POSEIDON / European benchmarks",
+            table(
+              [
+                "Benchmark",
+                "Matched hours",
+                "Mean €/MWh",
+                "Mean spread",
+                "Pearson r",
+              ],
+              matches,
+            ) +
+              "<p>Spread = imported price minus benchmark. Each row uses only matching UTC hours. Correlation is unavailable for constant series or fewer than two pairs. GR flows are observed context only.</p>" +
+              (matches.every((r) => !r[1])
+                ? "<p>No overlap with OLYMPUS · " +
+                  date.min +
+                  " – " +
+                  date.max +
+                  " UTC. Imported prices remain available.</p>"
+                : ""),
+          );
+        }
+        id("metrics").innerHTML = content;
+        detail();
+      }
+      function clearAnalysis() {
+        points = [];
+        selection = [];
+        charts = [];
+        id("analysis").hidden = true;
+        id("metrics").replaceChildren();
+        id("detail").replaceChildren();
+        id("inspect").replaceChildren();
+        id("message").textContent = "";
+      }
+      function clearFile() {
+        version++;
+        clearAnalysis();
+        rows = [];
+        workbook = null;
+        id("mapping").hidden = true;
+        id("preview").textContent = "";
+        for (const k of ["sheet", "price", "when", "clock"])
+          id(k).replaceChildren();
+      }
+      function display(on) {
+        id("janus").hidden = !on;
+        id("replay").hidden = on;
+        id("demoMode").classList.toggle("active", !on);
+        id("launch").classList.toggle("active", on);
+        id("stamp").textContent = on
+          ? "JANUS   /   LOCAL SESSION"
+          : originalStamp;
+        if (!on) render();
+        else if (points.length) detail();
+        else charts = [];
+      }
+      id("launch").onclick = () => display(true);
+      id("demoMode").onclick = () => display(false);
+      id("resetFile").onclick = () => {
+        clearFile();
+        id("inputFile").value = "";
+        id("from").value = id("to").value = "";
+        id("mode").value = "hybrid";
+        id("market").value = "Greece";
+        id("zone").value = "UTC";
+        display(false);
+      };
+      id("sample").onclick = () =>
+        download(
+          "JANUS-template.csv",
+          "UTC,Price_EUR_MWh\r\n" +
+            range(24)
+              .map(
+                (h) =>
+                  date.max +
+                  "T" +
+                  String(h).padStart(2, "0") +
+                  ":00Z," +
+                  (80 + h),
+              )
+              .join("\r\n"),
+        );
+      function warn(e) {
+        id("message").textContent = e.message || "Unable to read data.";
+      }
+      async function sheet() {
+        const token = ++version;
+        for (const k of ["when", "clock", "price"]) id(k).replaceChildren();
+        id("preview").textContent = "";
+        clearAnalysis();
+        rows = [];
+        try {
+          const data = await workbook.read(+id("sheet").value);
+          if (token === version) header(data);
+        } catch (e) {
+          if (token === version) {
+            id("mapping").hidden = false;
+            id("preview").textContent = "";
+            warn(e);
+          }
+        }
+      }
+      id("sheet").onchange = sheet;
+      id("inputFile").onchange = async () => {
+        clearFile();
+        const file = id("inputFile").files[0],
+          token = version;
+        if (!file) return;
+        try {
+          if (file.size > 10000000) fail("File exceeds 10 MB.");
+          const bytes = await file.arrayBuffer();
+          if (token !== version) return;
+          if (/\.xlsx$/i.test(file.name)) {
+            const wb = await excel(bytes);
+            if (token !== version) return;
+            workbook = wb;
+            id("sheetLabel").hidden = false;
+            options(
+              "sheet",
+              wb.sheets.map(([name], i) => [i, name]),
+            );
+            await sheet();
+          } else if (/\.csv$/i.test(file.name)) {
+            id("sheetLabel").hidden = true;
+            header(csv(strict.decode(bytes)));
+          } else fail("Select an .xlsx or .csv file.");
+        } catch (e) {
+          if (token === version) warn(e);
+        }
+      };
+      for (const k of ["when", "clock", "price", "zone", "market", "mode"])
+        id(k).onchange = clearAnalysis;
+      id("analyse").onclick = () => {
+        clearAnalysis();
+        try {
+          if (!rows.length) fail("Select a worksheet containing records.");
+          points = parse();
+          for (const k of ["from", "to"]) {
+            id(k).min = points[0].day;
+            id(k).max = points.at(-1).day;
+          }
+          const choices = countries.filter((c) => c !== mine()).concat(mine());
+          options(
+            "ref",
+            choices.map((c) => [c, c + " · OLYMPUS"]),
+          );
+          id("analysis").hidden = false;
+          id("message").textContent =
+            "Validated " +
+            points.length +
+            " unique hours · " +
+            points[0].day +
+            " to " +
+            points.at(-1).day +
+            " UTC";
+          id("periodAll").click();
+        } catch (e) {
+          warn(e);
+        }
+      };
+      id("periodAll").onclick = () => {
+        id("from").value = points[0].day;
+        id("to").value = points.at(-1).day;
+        update();
+      };
+      id("from").onchange = id("to").onchange = update;
+      id("inspect").onchange = id("ref").onchange = detail;
+      id("exportRange").onclick = () => {
+        const cols = ["UTC", "Market", "Imported_EUR_MWh"];
+        if (hybrid())
+          cols.push(
+            ...countries.flatMap((k) => [k + "_EUR_MWh", "Spread_vs_" + k]),
+            "GR_net_import_GW",
+          );
+        download(
+          "JANUS-" + mine() + ".csv",
+          [
+            cols.join(","),
+            ...selection.map((p) => {
+              const row = [new Date(p.t).toISOString(), mine(), p.value];
+              if (hybrid())
+                row.push(
+                  ...countries.flatMap((k) =>
+                    valid(p.ref?.[k])
+                      ? [p.ref[k], +(p.value - p.ref[k]).toFixed(6)]
+                      : ["", ""],
+                  ),
+                  p.ref?.["flow sum"],
+                );
+              return row.join(",");
+            }),
+          ].join("\r\n"),
+        );
+      };
+    }
+
     async function start() {
       const bytes = Uint8Array.from(atob("PACKED_DATA"), (c) =>
           c.charCodeAt(0),
@@ -1244,6 +2019,7 @@
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       };
+      initJanus();
       window.onresize = () => charts.forEach(draw);
       render();
     }
