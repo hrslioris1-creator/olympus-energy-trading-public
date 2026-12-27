@@ -18,7 +18,7 @@ class PublicEdition(unittest.TestCase):
         self.assertFalse(Path('reproduce.py').exists())
 
     def test_generated_demo_is_explicitly_synthetic(self):
-        path = Path('demo/index.html')
+        path = Path('demo/synthetic.html')
         self.assertTrue(path.exists())
         html = path.read_text(encoding='utf8')
         self.assertIn('Synthetic Market Data · Research & Simulation', html)

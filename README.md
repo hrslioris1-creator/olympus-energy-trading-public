@@ -1,78 +1,34 @@
-# OLYMPUS — Public Synthetic Edition v1.0
+# OLYMPUS 2.0 • European power markets
 
-**Greek electricity market analytics | Python · SQLite · Machine Learning · Backtesting · Battery Optimization**
+[Open HELIOS →](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/) · [Greek guide](START-GR.md) · [Data & attribution](docs/DATA-POLICY.md) · [Methods](docs/ARCHITECTURE.md) · [Original synthetic lab](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/synthetic.html)
 
-### [▶ Launch HELIOS Dashboard — Live Demo](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/)
+**Can an hourly Greek price model outperform last week's price, and how sensitive is a battery schedule to forecast errors?** Explore historical European day-ahead prices, Greek electricity flows, weather and generation. All forecasts are retrospective estimates. All trades are simulations.
 
-Open the interactive synthetic-market dashboard directly in your browser. No installation required.
+### Release study · 2 October – 24 December 2026 UTC
 
-> **SYNTHETIC DATA ONLY.** The public demonstration uses original, algorithmically generated observations—not HEnEx publications, observed electricity prices, real cleared auctions, or trading records. This is a research prototype, not an exchange-integrated platform.
+The 723-day input window begins 1 January 2025. Four models train on growing windows. The final 84 days include 1,991 available Greek observations out of 2,016 hours. Restricting all models to hours with a weekly reference leaves 1,966 pairs.
 
-**Research question:** How can an electricity-market analysis pipeline validate quarter-hourly observations, compare forecasts, simulate two-auction spreads after costs, quantify risk, and schedule storage?
+| Method | MAE €/MWh | RMSE €/MWh |
+|---|---:|---:|
+| Same UTC hour last week | 70.26 | 94.11 |
+| Ridge | 51.73 | 67.58 |
+| Extra Trees | 50.73 | 67.64 |
+| LightGBM | 49.82 | 65.09 |
+| XGBoost | 50.15 | 66.20 |
+| Equal-weight ensemble | **49.25** | **64.66** |
 
-**[Live HELIOS Dashboard](https://hrslioris1-creator.github.io/olympus-energy-trading-public/demo/)** · **[Downloadable offline demo](demo/index.html)** · **[Portfolio summary](docs/PORTFOLIO.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Οδηγός στα ελληνικά](START-GR.md)**
+The 29.9% relative reduction in MAE describes this sample only. Revisions, weather coverage, a short holdout and regime shifts limit generalisation. Storage uses the 81 complete UTC days. [Research notes](docs/PORTFOLIO.md)
 
-## What the public edition demonstrates
+### Run locally
 
-- **HELIOS:** offline interactive dashboard with daily prices, sell-side supply mix, descriptive analytics, trading and risk views.
-- **PROMETHEUS:** walk-forward Ridge and Extra Trees price forecasting against a seven-day baseline.
-- **HERMES:** illustrative *synthetic* price-swap ledger; it is not based on executable contracts.
-- **AEGIS:** historical-sample VaR, drawdown and stress scenarios on the synthetic ledger.
-- **TITAN:** mixed-integer battery charge/discharge scheduling with 100 MWh storage, 25 MW power and 90% round-trip efficiency.
-- **Intraday / Backtest:** DAM/IDA1-style matched-slot *synthetic* auction spreads, with assumed round-trip costs and a hindsight scoring exercise.
-
-![OLYMPUS architecture](docs/assets/architecture.svg)
-
-## Quick start
-
-Requires **Python 3.11+**. From the project root:
+Open demo/index.html directly in a modern browser for the bundled replay. For a fresh build use Python 3.12 with OpenMP support.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m unittest -v
-python demo.py
+python olympus.py --end 2026-12-24
 ```
 
-Open **`demo/index.html`** in Chrome or Edge. It is an offline HTML application; no web server and **no HEnEx download** are needed. Running `demo.py` regenerates the same synthetic market values using a fixed random seed. Generated local data are written under `results/`, which is ignored by Git.
+The build downloads public inputs into results/, creates europe.sqlite and evaluation.csv, and rebuilds demo/index.html. Reuse matching local downloads with the same end date and --offline. Providers can revise history. Inspect source hashes in the dashboard. Use an end date at least three days behind UTC today. The Pages refresh job targets 09:37 UTC, subject to GitHub permissions and provider availability. The repository snapshot stays fixed between releases. The original 15-minute synthetic study remains available via python demo.py.
 
-The repository also includes a prebuilt `demo/index.html`, so reviewers can try the interface without installing Python after downloading it.
-
-## Illustrative research method
-
-1. Generate 84 synthetic normal-length delivery days, each with 96 quarter-hourly market prices, volumes and technology shares, and 45 days of IDA1-style prices.
-2. Write validated-shaped daily records to a local SQLite database. Run original forecasting, auction, synthetic swap and battery analytics.
-3. For price forecasts, fit models using eligible earlier days only, with a history cutoff no later than D−2; compare forecasts with synthetic realized values.
-4. For the two-auction simulation, derive a trading direction from the same-slot median synthetic IDA1−DAM spread on D−8 through D−2; score it on the synthetic current-day spread. Assume fills and vary round-trip cost.
-5. Present results, dates, synthetic pricing profiles, risk statistics and storage schedules in the offline HELIOS dashboard.
-
-Synthetic market data are not a calibrated or representative sample of actual HEnEx outcomes. Any backtest or P&L in the demonstration is a **software validation example**, not investment evidence or actual financial performance.
-
-## Code map
-
-| File | Function |
-| --- | --- |
-| `demo.py` | Deterministic synthetic DAM and IDA1-style dataset generator and HTML demo builder |
-| `helios.py` | Market-record validation, SQLite schema, analytics exports and report assembly |
-| `research.py` | Ridge/Extra Trees rolling forecast and synthetic ledger |
-| `backtest.py` | Two-auction matched-slot strategy replay |
-| `battery.py` | SciPy/HiGHS mixed-integer storage dispatch |
-| `report.html` + `*.js` | Browser user interface and charts |
-| `demo/index.html` | Standalone, ready-to-open synthetic dashboard |
-| `test_*.py` | Offline tests including public-demo consistency |
-
-## Testing and independent assessment
-
-```bash
-python -m unittest -v
-python scripts/check_publication.py
-```
-
-Continuous integration runs the tests, rebuilds the synthetic demo and checks that no original market files or local databases were committed. See [architecture and limitations](docs/ARCHITECTURE.md).
-
-The original, historical-data research edition is **separate and private**. It is not part of this repository, and no data, workbook hashes, embedded historical dashboards, or original HEnEx timeseries are distributed here.
-
-## Source and attribution
-
-Independent educational work **with AI assistance**. Market context and terminology reference the Hellenic Energy Exchange (HEnEx / EnExGroup); the included observations are **not sourced from HEnEx**. No affiliation, endorsement or connection to HEnEx, PPC or PPC Trading is claimed. See [Data policy](docs/DATA-POLICY.md).
-
-**Status:** educational code portfolio; no brokerage connectivity, live orders, market eligibility, settlement integration, production controls or guarantee of real-world profitability.
+Independent educational research with AI assistance. No exchange affiliation, execution or investment advice.

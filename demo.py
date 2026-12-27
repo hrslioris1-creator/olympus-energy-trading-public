@@ -76,9 +76,9 @@ def create_demo():
     db.close()
     demo_dir = Path('demo')
     demo_dir.mkdir(exist_ok=True)
-    shutil.copyfile(out / 'HELIOS.html', demo_dir / 'index.html')
+    shutil.copyfile(out / 'HELIOS.html', demo_dir / 'synthetic.html')
     print(f'Synthetic demonstration: {DAYS} days, {DAYS * 96} DAM slots, {IDA_DAYS} IDA1 days')
-    print('Open demo/index.html or results/HELIOS.html')
+    print('Open demo/synthetic.html or results/HELIOS.html')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>OLYMPUS 2.0 • European power</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1220px;
+      padding: 24px;
+      background: #0a121d;
+      color: #eef5fb;
+      font: 15px/1.53 system-ui;
+    }
+    header,
+    nav,
+    .row,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    b.brand {
+      font-size: 21px;
+      letter-spacing: 4px;
+    }
+    small,
+    footer,
+    p,
+    label {
+      color: #a7bacd;
+    }
+    span,
+    a,
+    .mint {
+      color: #59e2c6;
+    }
+    nav {
+      margin: 22px 0;
+      border-bottom: 1px solid #293849;
+      gap: 4px;
+    }
+    button,
+    input,
+    select {
+      background: #152436;
+      color: inherit;
+      padding: 10px;
+      border: 1px solid #34485c;
+      border-radius: 7px;
+      cursor: pointer;
+      font: inherit;
+      color-scheme: dark;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #b9cbdd;
+      border-radius: 6px 6px 0 0;
+    }
+    button:hover,
+    button.active {
+      background: #204143;
+      color: #66f4d0;
+    }
+    h1 {
+      font-size: clamp(23px, 4vw, 36px);
+      margin: 14px 0;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 14px;
+    }
+    article,
+    .tile {
+      background: #101f2e;
+      border: 1px solid #27394b;
+      border-radius: 13px;
+      padding: 18px;
+      margin: 8px 0;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    strong {
+      font: 600 clamp(20px, 3vw, 30px) monospace;
+      display: block;
+      margin: 6px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 9px;
+      text-align: right;
+      border-bottom: 1px solid #243547;
+      white-space: nowrap;
+    }
+    th {
+      font-size: 12px;
+      color: #a8bed2;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      touch-action: pan-y;
+    }
+    footer {
+      margin-top: 24px;
+      font-size: 13px;
+    }
+    input[type="range"] {
+      accent-color: #59e2c6;
+    }
+    summary {
+      cursor: pointer;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    #stamp {
+      letter-spacing: 1px;
+      font-size: 12px;
+    }
+    @media (max-width: 720px) {
+      body {
+        padding: 12px;
+      }
+      section {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .tile,
+      article {
+        margin: 4px 0;
+        padding: 11px;
+      }
+      nav button {
+        font-size: 13px;
+        padding: 8px;
+      }
+      header {
+        gap: 4px;
+      }
+      .tools {
+        gap: 6px;
+      }
+      small {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <b class="brand"><span>Λ</span> OLYMPUS <small>2.0</small></b
+    ><span id="stamp">HISTORICAL REPLAY</span>
+  </header>
+  <nav></nav>
+  <div class="tools">
+    <button id="prev" aria-label="Previous day">←</button
+    ><input id="day" type="date" aria-label="UTC delivery date" /><button
+      id="next"
+      aria-label="Next day"
+    >
+      →</button
+    ><small>UTC · 1 hour</small><button id="csv">Export day ↓</button>
+  </div>
+  <main>Opening the research snapshot…</main>
+  <footer>
+    Independent research · Historical forecasts and simulated outcomes · No live
+    orders<br />
+    Adapted from
+    <a
+      href="https://ember-energy.org/data/european-wholesale-electricity-price-data/"
+      >Ember / ENTSO-E</a
+    >,
+    <a href="https://api.energy-charts.info/"
+      >Energy-Charts.info / Fraunhofer ISE</a
+    >
+    and <a href="https://open-meteo.com/">Open-Meteo</a> ·
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · UTC
+    alignment, selection, modelling and rounding.
+    <a href="synthetic.html">Original 1.0 simulation ↗</a>
+    <details>
+      <summary>CHRONOS · Source files and SHA-256</summary>
+      <div id="sources"></div>
+    </details>
+  </footer>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      date = $("#day"),
+      main = $("main"),
+      palette = ["#59e2c6", "#ffb46d", "#92aaff", "#ef89bf"];
+    const valid = Number.isFinite,
+      sum = (a) => a.reduce((s, v) => s + v, 0),
+      avg = (a) => sum(a.filter(valid)) / a.filter(valid).length,
+      fmt = (v, n = 2) => (valid(v) ? v.toFixed(n) : "—"),
+      iso = (t) => new Date(t).toISOString().slice(0, 10),
+      range = (n) => Array.from({ length: n }, (_, i) => i),
+      by = (a, k) => a.map((r) => r[k]);
+    const table = (heads, rows) =>
+      '<div class="scroll"><table><thead><tr>' +
+      heads.map((h) => "<th>" + h + "</th>").join("") +
+      "</tr></thead><tbody>" +
+      rows
+        .map(
+          (r) => "<tr>" + r.map((v) => "<td>" + v + "</td>").join("") + "</tr>",
+        )
+        .join("") +
+      "</tbody></table></div>";
+    const cards = (a) =>
+        "<section>" +
+        a
+          .map(
+            ([name, v, unit]) =>
+              '<div class="tile"><small>' +
+              name +
+              "</small><strong>" +
+              v +
+              "</strong><small>" +
+              unit +
+              "</small></div>",
+          )
+          .join("") +
+        "</section>",
+      box = (title, body) =>
+        "<article><h2>" + title + "</h2>" + body + "</article>";
+    let all,
+      days,
+      tab = 0,
+      charts,
+      fee = 2;
+    function graph(title, data, keys) {
+      const id = "g" + charts.length;
+      charts.push([id, data, keys]);
+      return box(
+        title,
+        keys
+          .map(
+            (k, i) =>
+              '<span style="color:' +
+              palette[i] +
+              '">● ' +
+              k +
+              "</span> &nbsp; ",
+          )
+          .join("") +
+          '<svg id="' +
+          id +
+          '"></svg><small id="' +
+          id +
+          'hint">Move or tap to inspect</small>',
+      );
+    }
+    function draw([id, data, keys]) {
+      const el = $("#" + id),
+        w = el.clientWidth || 650,
+        h = 252,
+        vals = keys.flatMap((k) => by(data, k)).filter(valid),
+        lo = Math.min(...vals),
+        hi = Math.max(...vals),
+        x = (i) => 52 + (i * (w - 68)) / (data.length - 1),
+        y = (v) => 214 - (190 * (v - lo)) / (hi - lo || 1);
+      if (!vals.length) {
+        el.outerHTML = "<p>No observations</p>";
+        return;
+      }
+      el.setAttribute("viewBox", "0 0 " + w + " " + h);
+      let s = range(5)
+        .map(
+          (i) =>
+            '<path d="M50 ' +
+            (24 + i * 47.5) +
+            "H" +
+            w +
+            '" stroke="#2b4054"/><text x="0" y="' +
+            (29 + i * 47.5) +
+            '">' +
+            fmt(hi - (i * (hi - lo)) / 4, hi - lo < 10 ? 1 : 0) +
+            "</text>",
+        )
+        .join("");
+      data.forEach((r, i) => {
+        if (i % 4 === 0)
+          s += '<text x="' + (x(i) - 7) + '" y="239">' + i + "h</text>";
+      });
+      keys.forEach((k, j) => {
+        let p = "";
+        data.forEach((r, i) => {
+          if (valid(r[k]))
+            p +=
+              (i && valid(data[i - 1][k]) ? "L" : "M") + x(i) + " " + y(r[k]);
+        });
+        s +=
+          '<path stroke="' +
+          palette[j] +
+          '" stroke-width="2.4" fill="none" d="' +
+          p +
+          '"/>';
+      });
+      el.innerHTML =
+        '<g font-size="12" fill="#9eb4c9">' +
+        s +
+        '</g><path stroke="#eee" opacity=".55"/>';
+      el.onpointermove = el.onpointerdown = (e) => {
+        let i = Math.max(
+          0,
+          Math.min(
+            23,
+            Math.round(
+              ((e.clientX - el.getBoundingClientRect().left - 52) * 23) /
+                (w - 68),
+            ),
+          ),
+        );
+        el.lastChild.setAttribute("d", "M" + x(i) + " 20V214");
+        $("#" + id + "hint").textContent =
+          i +
+          ":00 UTC · " +
+          keys.map((k) => k + " " + fmt(data[i][k])).join("  ·  ");
+      };
+    }
+    function risk() {
+      let rng = 391,
+        rand = () => (rng = (16807 * rng) % 2147483647) / 2147483647;
+      const sim = days
+        .filter((a) => a.every((r) => valid(r.Greece)))
+        .map((a) =>
+          sum(a.map((r) => r.MW * r.Greece - fee * Math.max(0, r.MW))),
+        );
+      const losses = range(5000)
+        .map(
+          () => -sum(range(7).map(() => sim[Math.floor(rand() * sim.length)])),
+        )
+        .sort((a, b) => a - b);
+      const tail = losses.slice(4750);
+      let equity = 0,
+        peak = 0,
+        draw = 0,
+        simple = 0,
+        limited = 0,
+        cuts = 0;
+      for (const [iDay, day] of days
+        .filter((d) => d.every((r) => valid(r.Greece)))
+        .entries()) {
+        const pnl = sim[iDay];
+        equity += pnl;
+        peak = Math.max(peak, equity);
+        draw = Math.max(draw, peak - equity);
+        const stress = sum(
+          day.map(
+            (r) => r.MW * (r.MW > 0 ? r.low : r.high) - fee * Math.max(0, r.MW),
+          ),
+        );
+        const factor = stress < -5000 ? 5000 / -stress : 1;
+        limited += factor * pnl;
+        if (factor < 1) cuts++;
+        let best = 0,
+          realized = 0;
+        for (let i = 0; i < 23; i++)
+          for (let j = i + 1; j < 24; j++) {
+            const edge = 0.9 * (day[j].Blend - 2) - day[i].Blend;
+            if (edge > best) {
+              best = edge;
+              realized = 25 * (0.9 * (day[j].Greece - fee) - day[i].Greece);
+            }
+          }
+        simple += realized;
+      }
+      return (
+        cards([
+          ["Storage P&L", fmt(sum(sim), 0), "€ · " + sim.length + " full days"],
+          ["Loss days", sim.filter((v) => v < 0).length, "daily net < 0"],
+          ["95% VaR", fmt(tail[0], 0), "€ · 7-day loss"],
+          ["95% CVaR", fmt(avg(tail), 0), "€ · mean tail loss"],
+        ]) +
+        table(
+          ["Strategy", "Total €"],
+          [
+            ["TITAN", fmt(equity)],
+            ["TITAN with stress cap", fmt(limited)],
+            ["One 25 MWh charge per day", fmt(simple)],
+            ["Idle", 0],
+          ],
+        ) +
+        "<p>TITAN maximum drawdown €" +
+        fmt(draw) +
+        ". Stress cap scales dispatch on " +
+        cuts +
+        " days to limit estimated adverse-band loss to €5,000. Actual losses may exceed this. One-cycle benchmark selects the best positive forecast margin at €2/MWh, charging before discharge.</p>" +
+        "<p>5,000 independent 7-day resamples of observed paper outcomes. Negative loss estimates mean profits even at that quantile. Serial dependence and extreme unseen events are excluded.</p>"
+      );
+    }
+    function render() {
+      charts = [];
+      let a = days.find((d) => d[0].date === date.value) || days.at(-1),
+        price = by(a, "Greece").filter(valid),
+        pred = by(a, "Blend"),
+        full = price.length === 24;
+      const common = all.filter((r) => valid(r.Greece) && valid(r.Weekly)),
+        mae = (k) => avg(common.map((r) => Math.abs(r[k] - r.Greece))),
+        hourly = (keys) =>
+          table(
+            ["UTC", ...keys],
+            a.map((r, i) => [i + ":00", ...keys.map((k) => fmt(r[k]))]),
+          );
+      $("nav")
+        .querySelectorAll("button")
+        .forEach((b, i) => (b.className = i === tab ? "active" : ""));
+      $("#prev").disabled = date.value === date.min;
+      $("#next").disabled = date.value === date.max;
+      let body = "";
+      if (tab === 0) {
+        const peak = pred.indexOf(Math.max(...pred)),
+          delta = avg(pred) - a[0].center;
+        body =
+          cards([
+            [
+              "Greek mean",
+              fmt(avg(price)),
+              "€/MWh · " + price.length + "/24 hours",
+            ],
+            ["Forecast mean", fmt(avg(pred)), "€/MWh · ensemble"],
+            ["Forecast peak", peak + ":00", fmt(pred[peak]) + " €/MWh"],
+            [
+              "ORACLE · alerts",
+              a.filter((r) => r.Blend > r.spike).length,
+              "hours above train P95",
+            ],
+          ]) +
+          graph("HELIOS   /   Day-ahead prices · €/MWh", a, [
+            "Greece",
+            "Blend",
+            "low",
+            "high",
+          ]) +
+          box(
+            "ZEUS   /   Daily brief",
+            "<span>" +
+              (delta > 20
+                ? "Elevated"
+                : delta < -20
+                  ? "Depressed"
+                  : "Neutral") +
+              " · " +
+              fmt(delta) +
+              " €/MWh</span> forecast deviation from the prior 28-day mean (48h lag, ±20 €/MWh regime thresholds). " +
+              (full
+                ? "Observed peak " + fmt(Math.max(...price)) + " €/MWh."
+                : "Incomplete price day · excluded from storage settlement.") +
+              "<p>ORACLE threshold " +
+              fmt(a[0].spike) +
+              " €/MWh. Low and high are empirical 10th and 90th percentiles using earlier forecast errors.</p>",
+          ) +
+          hourly(["Greece", "Blend", "low", "high"]);
+      }
+      if (tab === 1)
+        body =
+          graph("European day-ahead prices · €/MWh", a, [
+            "Greece",
+            "Bulgaria",
+            "Italy",
+            "Romania",
+          ]) +
+          graph("POSEIDON   /   Greek net physical imports · GW", a, [
+            "flow sum",
+            "flow Bulgaria",
+            "flow Italy",
+          ]) +
+          box(
+            "Physical flows · GW, positive into Greece",
+            hourly([
+              "flow Albania",
+              "flow Bulgaria",
+              "flow Italy",
+              "flow North Macedonia",
+              "flow Turkey",
+              "flow sum",
+            ]),
+          );
+      if (tab === 2) {
+        a.forEach(
+          (r) =>
+            (r.Actual =
+              valid(r.Solar) && valid(r["Wind onshore"])
+                ? r.Solar + r["Wind onshore"]
+                : null),
+        );
+        body =
+          graph("AEOLUS   /   Solar + onshore wind · MW", a, [
+            "Actual",
+            "RES",
+          ]) +
+          graph("Greek system · MW", a, ["Load", "Solar", "Wind onshore"]) +
+          box(
+            "Attica · archived 48-hour weather forecasts",
+            hourly([
+              "temperature_2m",
+              "wind_speed_100m",
+              "shortwave_radiation",
+            ]) +
+              "<p>°C · km/h · W/m² at 38° N, 23.7° E. RES is the national generation model estimate. Weather at one location is a proxy.</p>",
+          );
+      }
+      if (tab === 3) {
+        const keys = [
+          "Weekly",
+          "Ridge",
+          "Trees",
+          "LightGBM",
+          "XGBoost",
+          "Blend",
+        ];
+        body =
+          box(
+            "PROMETHEUS   /   All 84 test days",
+            table(
+              ["Model", "MAE ↓", "RMSE ↓", "Skill vs weekly"],
+              keys.map((k) => [
+                k,
+                fmt(mae(k)),
+                fmt(Math.sqrt(avg(common.map((r) => (r[k] - r.Greece) ** 2)))),
+                fmt(100 * (1 - mae(k) / mae("Weekly")), 1) + "%",
+              ]),
+            ) +
+              "<p>" +
+              common.length +
+              " common hours · €/MWh · 3 expanding folds with 48h embargo. Blend is the equal mean of the four fitted models. Empirical band coverage " +
+              fmt(
+                100 *
+                  avg(
+                    common.map(
+                      (r) => +(r.Greece >= r.low && r.Greece <= r.high),
+                    ),
+                  ),
+                1,
+              ) +
+              "%.</p>",
+          ) +
+          graph("Selected day · €/MWh", a, ["Greece", "Weekly", "Blend"]) +
+          box(
+            "ATHENA   /   LightGBM TreeSHAP · daily means",
+            "Base " +
+              fmt(a[0].base) +
+              " → model " +
+              fmt(avg(by(a, "LightGBM"))) +
+              " €/MWh" +
+              table(
+                ["Feature", "Signed effect", "Mean absolute"],
+                Object.keys(a[0])
+                  .filter((k) => k.startsWith("@"))
+                  .map((k) => [
+                    k.slice(1),
+                    fmt(avg(by(a, k))),
+                    fmt(avg(by(a, k).map(Math.abs))),
+                  ])
+                  .sort((a, b) => b[2] - a[2]),
+              ) +
+              "<p>Contributions explain LightGBM only. They do not establish causal effects.</p>",
+          ) +
+          hourly(keys);
+      }
+      if (tab === 4) {
+        const out = sum(a.map((r) => Math.max(0, r.MW)));
+        body =
+          cards([
+            ["Discharged", fmt(out), "MWh"],
+            [
+              "Daily net",
+              full ? fmt(sum(a.map((r) => r.MW * r.Greece)) - 2 * out) : "—",
+              "€ · simulated",
+            ],
+            ["Power limit", "25 MW", "100 MWh capacity"],
+            ["Round trip", "90%", "empty start & end"],
+          ]) +
+          graph("TITAN   /   Schedule · positive MW = sell", a, ["MW", "MWh"]) +
+          box(
+            "HERMES   /   Paper settlement",
+            "<p>75% expected loss + 25% worst-quintile mean loss, using earlier daily error scenarios. €2 per MWh discharged. Hourly price-taking, no bidding constraints or market impact.</p>" +
+              hourly(["Blend", "Greece", "MW", "MWh"]),
+          );
+      }
+      if (tab === 5)
+        body = box(
+          "AEGIS   /   Portfolio stress test",
+          "<label>Cost per discharged MWh €<output>" +
+            fee +
+            '</output><br><input type="range" min="0" max="200" value="' +
+            fee +
+            '"></label><p>All complete days · fixed dispatch, changing settlement cost only</p><div id="risk">' +
+            risk() +
+            "</div>",
+        );
+      main.innerHTML =
+        "<h1>" +
+        [
+          "Greek power market",
+          "Markets & borders",
+          "Weather & generation",
+          "Forecast lab",
+          "Battery dispatch",
+          "Risk & scenarios",
+        ][tab] +
+        "</h1>" +
+        body;
+      if (tab === 5)
+        $("input[type=range]").oninput = (e) => {
+          fee = +e.target.value;
+          $("output").value = fee;
+          $("#risk").innerHTML = risk();
+        };
+      charts.forEach(draw);
+    }
+    async function start() {
+      const bytes = Uint8Array.from(atob("PACKED_DATA"), (c) =>
+          c.charCodeAt(0),
+        ),
+        d = await new Response(
+          new Blob([bytes])
+            .stream()
+            .pipeThrough(new DecompressionStream("gzip")),
+        ).json();
+      all = d.rows.map((r, i) => ({
+        ...Object.fromEntries(d.cols.map((k, j) => [k, r[j]])),
+        date: iso(Date.parse(d.start) + 3600000 * i),
+      }));
+      days = range(all.length / 24).map((i) => all.slice(24 * i, 24 * i + 24));
+      date.min = all[0].date;
+      date.value = date.max = all.at(-1).date;
+      $("#stamp").textContent = "REPLAY   /   " + date.min + " — " + date.max;
+      $("#sources").innerHTML = Object.entries(d.sources)
+        .map(
+          ([k, [url, hash]]) =>
+            '<p><a href="' +
+            url +
+            '">' +
+            k +
+            "</a> <code>" +
+            hash +
+            "</code></p>",
+        )
+        .join("");
+      ["Overview", "Europe", "Renewables", "Models", "Storage", "Risk"].forEach(
+        (name, i) => {
+          let b = document.createElement("button");
+          b.textContent = name;
+          b.onclick = () => {
+            tab = i;
+            render();
+          };
+          $("nav").append(b);
+        },
+      );
+      date.onchange = () => {
+        if (!date.value || !date.validity.valid) date.value = date.max;
+        render();
+      };
+      $("#prev").onclick = () => {
+        date.stepDown();
+        render();
+      };
+      $("#next").onclick = () => {
+        date.stepUp();
+        render();
+      };
+      $("#csv").onclick = () => {
+        const link = document.createElement("a");
+        link.download = "Olympus-" + date.value + ".csv";
+        link.href = URL.createObjectURL(
+          new Blob(
+            [
+              ["UTC", ...d.cols.map((k) => k.replace("@", "SHAP "))].join(",") +
+                "\n" +
+                all
+                  .filter((r) => r.date === date.value)
+                  .map((r, i) =>
+                    [
+                      r.date + "T" + String(i).padStart(2, "0") + ":00Z",
+                      ...by(
+                        d.cols.map((k) => ({ v: r[k] })),
+                        "v",
+                      ),
+                    ].join(","),
+                  )
+                  .join("\n"),
+            ],
+            { type: "text/csv" },
+          ),
+        );
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      };
+      window.onresize = render;
+      render();
+    }
+    start().catch(
+      (e) =>
+        (main.textContent =
+          "Cannot open snapshot. Use a current browser. " + e),
+    );
+  </script>
+</html>

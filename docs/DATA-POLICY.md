@@ -1,9 +1,9 @@
-# Public demonstration data policy
+# Public data and attribution
 
-**This repository's demonstration data are synthetic.** The dataset comes from original programmatic equations and a fixed random seed. No HEnEx historical Excel, derived historical price-level time series, original source manifest, local data warehouse or actual-market dashboard is included.
+This non-commercial educational replay uses the following sources under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep attribution, links and modification notices with exports.
 
-HEnEx and EnExGroup are referenced exclusively for general market background and context. This is an independent educational research prototype. It is not associated with, licensed by, endorsed by or affiliated with HEnEx or PPC.
+- [Ember European wholesale prices](https://ember-energy.org/data/european-wholesale-electricity-price-data/) from ENTSO-E, [Ember licence](https://ember-energy.org/creative-commons/). Hourly country series may contain upstream interpolation. Italy is a country series, not a specific border zone.
+- [Energy-Charts.info, Fraunhofer ISE](https://api.energy-charts.info/) public_power and cbpf, Greek load and generation in MW and physical flows in GW. Positive is import. The price endpoint is not used.
+- [Open-Meteo](https://open-meteo.com/en/docs/previous-runs-api) archived previous_day2 forecasts for 38 N, 23.7 E. [Free service terms](https://open-meteo.com/en/terms) restrict API use to non-commercial purposes. Review provider terms before commercial use.
 
-Do not treat synthetic clearing prices, trade P&L, forecasts, or battery revenues as observations or forecasts of actual power markets.
-
-The separate original historical research edition is maintained privately. Publishing real-source extracts or screenshots may require permission under applicable market data and website conditions.
+Changes include country and variable selection, UTC alignment, rounding, statistical transformations, model fitting and simulation. The dashboard embeds input links and file hashes. Raw downloads, databases, secrets and private files are excluded. The separate legacy demo/synthetic.html is generated entirely from synthetic observations.
